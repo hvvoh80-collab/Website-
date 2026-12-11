@@ -8,24 +8,25 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:Arial,sans-serif;background:#0f0f14;color:#eee;line-height:1.5}
-  header{position:relative;text-align:center;padding:30px 16px;background:linear-gradient(135deg,#ff416c,#ff4b2b)}
+  header{position:relative;text-align:center;padding:30px 60px;background:linear-gradient(135deg,#ff416c,#ff4b2b)}
   header h1{font-size:24px}
-  #avatar{position:absolute;top:12px;left:12px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#ffffff33;color:#fff;font-size:22px;padding:0;overflow:hidden;cursor:pointer}
+  #avatar,#gear{position:absolute;top:12px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#ffffff33;color:#fff;font-size:22px;padding:0;overflow:hidden;cursor:pointer}
+  #avatar{left:12px}
+  #gear{right:12px}
   #avatar img{width:100%;height:100%;object-fit:cover}
   section{max-width:1000px;margin:auto;padding:20px 16px}
   h2{margin-bottom:12px}
   .page{display:none}
   .page.active{display:block}
   footer{text-align:center;padding:20px;color:#888;font-size:13px}
+  .small{font-size:12px;color:#888;margin-bottom:10px}
 
-  /* Giới thiệu */
   .about{background:#1c1c26;border-left:4px solid #ff416c;border-radius:12px;padding:16px;margin-bottom:20px}
   .about h2{font-size:18px;margin-bottom:8px}
   .about p{font-size:15px;color:#ddd;margin-bottom:10px}
   .about .links a{display:inline-block;background:#ff0000;color:#fff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:8px;margin:4px 6px 0 0}
   .about .links span{display:inline-block;background:#2a2a38;color:#fff;padding:10px 16px;border-radius:8px;margin-top:4px}
 
-  /* Video nhỏ */
   #list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   .video{display:block;background:#1c1c26;border-radius:10px;overflow:hidden;color:#eee;text-decoration:none}
   .thumb{position:relative;width:100%;aspect-ratio:16/9;background:#2a2a38;display:flex;align-items:center;justify-content:center;font-size:30px}
@@ -36,21 +37,30 @@
   .info h3{font-size:14px;margin:4px 0 0}
   .info small{color:#aaa;font-size:12px}
 
-  /* Form */
+  .post{background:#1c1c26;border-radius:12px;padding:16px;margin-bottom:16px}
+  .post h3{margin-bottom:2px}
+  .post small{color:#aaa}
+  .ptext{white-space:pre-wrap;margin:10px 0;color:#ddd}
+  .cmts{border-top:1px solid #333;padding-top:10px;margin-top:10px}
+  .cmts h4{margin-bottom:8px;font-size:15px}
+  .cmt{background:#2a2a38;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+  .cmt small{color:#888;margin-left:6px}
+  #ownerBox{display:none;background:#1c1c26;border:1px dashed #ff416c;border-radius:12px;padding:16px;margin-bottom:16px}
+  #pCodeBox{display:none}
+
   form{background:#1c1c26;padding:16px;border-radius:12px;max-width:600px}
-  input,textarea{width:100%;padding:12px;margin:6px 0 14px;border:none;border-radius:8px;background:#2a2a38;color:#fff;font-size:16px;font-family:inherit}
+  input,textarea{width:100%;padding:12px;margin:6px 0 10px;border:none;border-radius:8px;background:#2a2a38;color:#fff;font-size:16px;font-family:inherit}
   button.main{width:100%;padding:14px;border:none;border-radius:8px;background:#ff416c;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+  button.main:disabled{background:#555;cursor:not-allowed}
   button.ghost{width:100%;padding:12px;border:1px solid #ff416c;border-radius:8px;background:none;color:#ff7a93;font-size:15px;margin-top:10px;cursor:pointer}
   #msg{margin-top:12px;text-align:center}
 
-  /* Game */
   .gbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#1c1c26;padding:10px 14px;border-radius:10px;margin-bottom:10px;font-size:15px}
   #arena{position:relative;height:55vh;min-height:300px;background:#1c1c26;border-radius:12px;overflow:hidden;touch-action:manipulation;user-select:none}
   #gStart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
   #gStart button{max-width:220px}
   #target{display:none;position:absolute;width:56px;height:56px;border:none;border-radius:50%;background:#ff416c;font-size:30px;cursor:pointer;padding:0}
 
-  /* Menu */
   #menuBtn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:5;width:38px;height:60px;border:none;border-radius:0 12px 12px 0;background:#ff416c;color:#fff;font-size:24px;box-shadow:2px 2px 10px #0008}
   #backdrop{display:none;position:fixed;inset:0;background:#0009;z-index:20}
   #drawer{position:fixed;top:0;left:0;bottom:0;width:240px;background:#1c1c26;z-index:21;transform:translateX(-100%);transition:transform .25s;padding:20px 14px}
@@ -59,11 +69,12 @@
   #drawer button{display:block;width:100%;text-align:left;padding:14px;margin-bottom:8px;border:none;border-radius:10px;background:#2a2a38;color:#fff;font-size:16px;cursor:pointer}
   #drawer button.on{background:#ff416c}
 
-  /* Bảng đăng nhập */
-  #overlay{display:none;position:fixed;inset:0;background:#000a;z-index:30;overflow-y:auto;padding:16px}
-  #box{max-width:380px;margin:30px auto;background:#1c1c26;border-radius:16px;padding:20px;position:relative}
-  #close{position:absolute;top:8px;right:12px;background:none;border:none;color:#aaa;font-size:26px;cursor:pointer}
-  #box h3{text-align:center;margin-bottom:12px}
+  #overlay,#setOverlay{display:none;position:fixed;inset:0;background:#000a;overflow-y:auto;padding:16px}
+  #overlay{z-index:30}
+  #setOverlay{z-index:31}
+  .box{max-width:380px;margin:30px auto;background:#1c1c26;border-radius:16px;padding:20px;position:relative}
+  .close{position:absolute;top:8px;right:12px;background:none;border:none;color:#aaa;font-size:26px;cursor:pointer}
+  .box h3{text-align:center;margin-bottom:12px}
   .note{font-size:13px;text-align:center;margin:8px 0;min-height:18px}
   .or{text-align:center;color:#888;margin:14px 0;font-size:13px}
   #gbtn{display:flex;justify-content:center}
@@ -71,8 +82,13 @@
   hr{border:none;border-top:1px solid #333;margin:16px 0}
   #userBox{display:none;text-align:center}
   #userBox img{width:70px;height:70px;border-radius:50%;margin-bottom:8px}
+  .bigbtn{display:block;width:100%;padding:18px;margin-bottom:12px;border:none;border-radius:12px;background:#2a2a38;color:#fff;font-size:17px;text-align:left;cursor:pointer}
+  .bigbtn:hover{background:#ff416c}
+  .back{background:none;border:none;color:#ff7a93;font-size:15px;margin-bottom:12px;cursor:pointer}
+  #accInfo{font-size:14px;color:#ccc;margin-bottom:8px;word-break:break-word}
+  .soon{text-align:center;padding:30px 10px;color:#aaa}
+  .soon h3{margin-bottom:10px}
 
-  /* Máy tính */
   @media(min-width:900px){
     #drawer{transform:none;width:220px;padding-top:30px}
     #menuBtn,#backdrop{display:none!important}
@@ -83,12 +99,17 @@
 </style>
 </head>
 <body>
-
+<script>
+window.onerror=function(m,s,l,c){
+  document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-index:99;background:#300;color:#fff;padding:10px;white-space:pre-wrap">LỖI: '+m+' (dòng '+l+')</pre>');
+};
+</script>
 <button id="menuBtn" onclick="toggleMenu()">☰</button>
 <div id="backdrop" onclick="toggleMenu()"></div>
 <div id="drawer">
   <h3>🎬 Menu</h3>
   <button id="nav-home" class="on" onclick="go('home')">🏠 Trang chủ</button>
+  <button id="nav-posts" onclick="go('posts')">📢 Bài đăng</button>
   <button id="nav-game" onclick="go('game')">🎮 Game</button>
   <button id="nav-msg" onclick="go('msg')">💬 Nhắn tin</button>
 </div>
@@ -97,16 +118,16 @@
 <header>
   <button id="avatar" onclick="openBox()">👤</button>
   <h1>🎬 Video Mới Nhất</h1>
-  <p>Cập nhật video mới mỗi ngày!</p>
+  <p>Cập nhật video mới mỗi tuần!</p>
+  <button id="gear" onclick="openSet()">⚙️</button>
 </header>
 
-<!-- TRANG CHỦ -->
 <div id="page-home" class="page active">
   <section>
     <div class="about">
       <h2>👋 Giới thiệu</h2>
       <p>Xin chào các bạn! Đây là trang thông tin ra video mới nhất của mình. Trong những lần mình mắc lỗi hoặc video chưa được hay, mình sẽ cố gắng edit video hay hơn.</p>
-      <p>Hãy cho mình một <b>like</b> và một <b>Subscribe</b> nha! ❤️</p>
+      <p>Hãy cho mình một like và một Subscribe nha! ❤️</p>
       <div class="links">
         <a href="https://youtube.com/@quychoigame02?si=0PumQIlg4X-yzBkF" target="_blank" rel="noopener">▶ Kênh YouTube</a>
         <span>👍 Like</span>
@@ -118,7 +139,26 @@
   </section>
 </div>
 
-<!-- GAME -->
+<div id="page-posts" class="page">
+  <section>
+    <h2>📢 Bài đăng</h2>
+    <p class="small">Bình luận được lưu trên thiết bị của bạn.</p>
+    <div id="ownerBox">
+      <h3 style="margin-bottom:8px">✍️ Đăng bài mới (chỉ chủ kênh)</h3>
+      <input type="text" id="pTitle" placeholder="Tiêu đề" maxlength="100">
+      <textarea id="pText" rows="4" placeholder="Nội dung bài đăng..."></textarea>
+      <button class="main" onclick="addPost()">Đăng bài</button>
+      <p class="note" id="pNote"></p>
+      <div id="pCodeBox">
+        <textarea id="pCode" rows="3" readonly></textarea>
+        <button class="ghost" onclick="copyCode()">📋 Sao chép mã</button>
+        <p class="small" style="margin-top:8px">Bài đã hiện trên máy bạn. Muốn mọi người cùng thấy: dán dòng mã này vào mảng posts trong index.html rồi commit lên GitHub.</p>
+      </div>
+    </div>
+    <div id="posts"></div>
+  </section>
+</div>
+
 <div id="page-game" class="page">
   <section>
     <h2>🎮 Game: Bắt Mục Tiêu</h2>
@@ -137,7 +177,6 @@
   </section>
 </div>
 
-<!-- NHẮN TIN -->
 <div id="page-msg" class="page">
   <section>
     <h2>💬 Nhắn tin cho mình</h2>
@@ -146,7 +185,7 @@
       <input type="email" id="email" placeholder="tenban@gmail.com" required>
       <label>Bạn muốn xem video gì?</label>
       <textarea id="content" rows="4" placeholder="Nhập nội dung..." required></textarea>
-      <button class="main" type="submit">Gửi</button>
+      <button class="main" type="submit" id="sendBtn">Gửi</button>
       <p id="msg"></p>
     </form>
   </section>
@@ -155,10 +194,37 @@
 <footer>© 2026 - Kênh của mình</footer>
 </div>
 
-<!-- BẢNG ĐĂNG NHẬP / ĐĂNG KÝ -->
+<div id="setOverlay">
+  <div class="box">
+    <button class="close" onclick="closeSet()">×</button>
+    <h3>⚙️ Cài đặt</h3>
+
+    <div id="sv-main">
+      <button class="bigbtn" onclick="setView('one')">👤 Tài khoản</button>
+      <button class="bigbtn" onclick="setView('two')">🧩 Tính năng khác</button>
+    </div>
+
+    <div id="sv-one" style="display:none">
+      <button class="back" onclick="setView('main')">← Quay lại</button>
+      <h3 style="text-align:left">👤 Tài khoản</h3>
+      <p id="accInfo"></p>
+      <button class="ghost" id="accSwitch" onclick="switchAcc()">🔄 Đổi tài khoản</button>
+      <button class="ghost" id="accLogin" onclick="closeSet();openBox()">Đăng nhập</button>
+    </div>
+
+    <div id="sv-two" style="display:none">
+      <button class="back" onclick="setView('main')">← Quay lại</button>
+      <div class="soon">
+        <h3>🚧 Đang thêm...</h3>
+        <p>Mục này chưa có gì, mình đang cập nhật thêm. Hẹn bạn lần sau nhé!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="overlay">
-  <div id="box">
-    <button id="close" onclick="closeBox()">×</button>
+  <div class="box">
+    <button class="close" onclick="closeBox()">×</button>
     <div id="userBox">
       <img id="uImg" alt="">
       <h3 id="uName"></h3>
@@ -188,23 +254,27 @@
   </div>
 </div>
 
-<script>
+  <script>
 // ====== SỬA Ở ĐÂY ======
-// 5 video, video mới nhất để trên cùng. Ảnh bìa tự lấy từ link YouTube.
 const videos = [
   {title:"Video số 5", date:"11/12/2026", link:""},
   {title:"Video số 4", date:"08/12/2026", link:""},
   {title:"Video số 3", date:"05/12/2026", link:""},
-  {title:"Video tiếp theo về Làm Sạch bóng Bóng", date:"11/12/2026", link:"https://youtu.be/RMa36pX3J00"},
-  {title:"Video THE BATTLE CAT", date:"10/12/2026", link:"https://youtu.be/Mj6YXDh-Ywc?si=a7cCsqNZqtYC0Jh5"}
+  {title:"Video số 2", date:"01/12/2026", link:""},
+  {title:"Video số 1", date:"28/11/2026", link:"https://youtu.be/Mj6YXDh-Ywc?si=a7cCsqNZqtYC0Jh5"}
 ];
+const posts = [
+  {id:"p1", title:"📢 Chào mừng các bạn!", text:"Đây là bài đăng đầu tiên. Mình sẽ thông báo video mới và tin tức ở đây nhé!", date:"11/12/2026"}
+];
+const OWNER_EMAIL = "hvvoh80@gmail.com";
 const FORM_URL = "https://formsubmit.co/ajax/hvvoh80@gmail.com";
 const GOOGLE_CLIENT_ID = "111801214538-hre6d7pinr32gbvstlut7racbcfp6o4a.apps.googleusercontent.com";
 // =======================
 
 const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ---------- Menu & chuyển trang ---------- */
+/* Menu */
 function toggleMenu(){
   const open=$("drawer").classList.toggle("open");
   $("backdrop").style.display=open?"block":"none";
@@ -216,40 +286,123 @@ function closeMenu(){
 function go(p){
   document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
   $("page-"+p).classList.add("active");
-  ["home","game","msg"].forEach(n=>$("nav-"+n).classList.toggle("on",n===p));
+  ["home","posts","game","msg"].forEach(n=>$("nav-"+n).classList.toggle("on",n===p));
   if(p!=="game") stopGame();
   closeMenu();
   window.scrollTo(0,0);
 }
 
-/* ---------- Danh sách video ---------- */
+/* Cài đặt */
+function openSet(){ $("setOverlay").style.display="block"; setView("main"); }
+function closeSet(){ $("setOverlay").style.display="none"; }
+function setView(v){
+  ["main","one","two"].forEach(x=>$("sv-"+x).style.display=(x===v)?"block":"none");
+  renderSetAcc();
+}
+function renderSetAcc(){
+  const s=getSession();
+  $("accInfo").textContent = s ? "Đang đăng nhập: "+s.name+" ("+s.email+")" : "Bạn chưa đăng nhập.";
+  $("accSwitch").style.display = s?"block":"none";
+  $("accLogin").style.display = s?"none":"block";
+}
+function switchAcc(){ logout(); closeSet(); openBox(); }
+
+/* Video */
 function ytId(url){
   const m=(url||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
   return m?m[1]:null;
 }
-$("list").innerHTML=videos.map((v,i)=>{
-  const id=ytId(v.link);
-  const thumb=id
-    ? `<img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" alt="${v.title}"><div class="play">▶</div>`
-    : `🎬`;
-  const inner=`<div class="thumb">${thumb}</div>
-    <div class="info">${i==0?'<span class="tag">MỚI</span> ':''}
-    <h3>${v.title}</h3><small>📅 ${v.date}</small></div>`;
-  return v.link
-    ? `<a class="video" href="${v.link}" target="_blank" rel="noopener">${inner}</a>`
-    : `<div class="video">${inner}</div>`;
-}).join("");
+function renderVideos(){
+  $("list").innerHTML=videos.map((v,i)=>{
+    const id=ytId(v.link);
+    const thumb=id
+      ? `<img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" alt="${esc(v.title)}"><div class="play">▶</div>`
+      : `🎬`;
+    const inner=`<div class="thumb">${thumb}</div>
+      <div class="info">${i==0?'<span class="tag">MỚI</span> ':''}
+      <h3>${esc(v.title)}</h3><small>📅 ${esc(v.date)}</small></div>`;
+    return v.link
+      ? `<a class="video" href="${esc(v.link)}" target="_blank" rel="noopener">${inner}</a>`
+      : `<div class="video">${inner}</div>`;
+  }).join("");
+}
 
-/* ---------- Game bắt mục tiêu ---------- */
+/* Bài đăng & bình luận */
+function getMy(){ try{return JSON.parse(localStorage.getItem("myPosts")||"[]")}catch(e){return []} }
+function saveMy(a){ try{localStorage.setItem("myPosts",JSON.stringify(a))}catch(e){} }
+function getCmts(){ try{return JSON.parse(localStorage.getItem("comments")||"{}")}catch(e){return {}} }
+function saveCmts(o){ try{localStorage.setItem("comments",JSON.stringify(o))}catch(e){} }
+function allPosts(){
+  const seen={};
+  return [...getMy(),...posts]
+    .map(p=>({id:String(p.id).replace(/[^\w-]/g,""),title:p.title||"",text:p.text||"",date:p.date||""}))
+    .filter(p=>p.id && !seen[p.id] && (seen[p.id]=1));
+}
+function renderPosts(){
+  const list=allPosts();
+  $("posts").innerHTML = list.length ? list.map(p=>`
+    <article class="post">
+      <h3>${esc(p.title)}</h3><small>📅 ${esc(p.date)}</small>
+      <p class="ptext">${esc(p.text)}</p>
+      <div class="cmts">
+        <h4>💬 Bình luận</h4>
+        <div id="cl-${p.id}"></div>
+        <input id="cn-${p.id}" placeholder="Tên của bạn" maxlength="30">
+        <textarea id="ct-${p.id}" rows="2" placeholder="Viết bình luận..." maxlength="300"></textarea>
+        <button class="main" onclick="addComment('${p.id}')">Gửi bình luận</button>
+      </div>
+    </article>`).join("") : `<p>Chưa có bài đăng nào.</p>`;
+  const s=getSession();
+  list.forEach(p=>{ renderComments(p.id); const n=$("cn-"+p.id); if(n&&s) n.value=s.name; });
+}
+function renderComments(id){
+  const c=getCmts()[id]||[], el=$("cl-"+id);
+  if(!el) return;
+  el.innerHTML = c.length
+    ? c.map(x=>`<div class="cmt"><b>${esc(x.name)}</b><small>${esc(x.time)}</small><br>${esc(x.text)}</div>`).join("")
+    : `<small>Chưa có bình luận nào.</small>`;
+}
+function addComment(id){
+  const name=$("cn-"+id).value.trim()||"Ẩn danh";
+  const text=$("ct-"+id).value.trim();
+  if(!text) return;
+  const all=getCmts();
+  (all[id]=all[id]||[]).push({name:name.slice(0,30),text:text.slice(0,300),time:new Date().toLocaleString("vi-VN")});
+  saveCmts(all);
+  $("ct-"+id).value="";
+  renderComments(id);
+}
+function renderOwner(){
+  const s=getSession();
+  $("ownerBox").style.display=(s&&s.email&&s.email.toLowerCase()===OWNER_EMAIL.toLowerCase())?"block":"none";
+}
+function addPost(){
+  const title=$("pTitle").value.trim(), text=$("pText").value.trim(), n=$("pNote");
+  n.style.color="#ff7a93";
+  if(!title||!text){ n.textContent="Điền tiêu đề và nội dung nhé."; return; }
+  const post={id:"u"+Date.now(),title,text,date:new Date().toLocaleDateString("vi-VN")};
+  const my=getMy(); my.unshift(post); saveMy(my);
+  $("pCode").value=JSON.stringify(post)+",";
+  $("pCodeBox").style.display="block";
+  $("pTitle").value=""; $("pText").value=""; n.textContent="";
+  renderPosts();
+}
+function copyCode(){
+  const v=$("pCode").value;
+  $("pCode").select();
+  try{document.execCommand("copy")}catch(e){}
+  if(navigator.clipboard) navigator.clipboard.writeText(v).catch(()=>{});
+  $("pNote").style.color="#7bd88f"; $("pNote").textContent="Đã sao chép!";
+}
+
+/* Game */
 let gScore=0,gTime=30,gRun=false,gClock=null,gMove=null;
 function getBest(){ try{return +localStorage.getItem("best")||0}catch(e){return 0} }
 function setBest(n){ try{localStorage.setItem("best",n)}catch(e){} }
-$("gBest").textContent=getBest();
-
 function placeTarget(){
-  const a=$("arena"),t=$("target");
-  t.style.left=Math.random()*(a.clientWidth-60)+"px";
-  t.style.top=Math.random()*(a.clientHeight-60)+"px";
+  const a=$("arena"),tg=$("target");
+  tg.style.left=Math.random()*(a.clientWidth-60)+"px";
+  tg.style.top=Math.random()*(a.clientHeight-60)+"px";
 }
 function startGame(){
   gScore=0; gTime=30; gRun=true;
@@ -280,21 +433,50 @@ function endGame(){
   const score=gScore;
   stopGame();
   let best=getBest();
+  const record=score>best && score>0;
   if(score>best){ best=score; setBest(best); }
   $("gBest").textContent=best;
-  $("gText").textContent="⏰ Hết giờ! Bạn được "+score+" điểm"+(score>=best&&score>0?" 🎉 Kỷ lục mới!":"");
+  $("gText").textContent="⏰ Hết giờ! Bạn được "+score+" điểm"+(record?" 🎉 Kỷ lục mới!":"");
 }
 
-/* ---------- Form nhắn tin ---------- */
+/* Nhắn tin có thời gian chờ */
+const WAITS=[20,30,40,50,60];
+const RESET_HOURS=24;
+let cdTimer=null;
+function getLimit(){
+  try{return JSON.parse(localStorage.getItem("msgLimit")||"null")||{count:0,last:0,until:0}}
+  catch(e){return {count:0,last:0,until:0}}
+}
+function setLimit(o){ try{localStorage.setItem("msgLimit",JSON.stringify(o))}catch(e){} }
+function fmt(ms){
+  const s=Math.ceil(ms/1000), m=Math.floor(s/60);
+  return m+" phút "+String(s%60).padStart(2,"0")+" giây";
+}
+function tickCooldown(){
+  const L=getLimit(), btn=$("sendBtn");
+  clearInterval(cdTimer);
+  if(L.until-Date.now()>0){
+    btn.disabled=true;
+    const upd=()=>{
+      const left=L.until-Date.now();
+      if(left<=0){ clearInterval(cdTimer); btn.disabled=false; btn.textContent="Gửi"; $("msg").textContent=""; return; }
+      btn.textContent="⏳ Chờ "+fmt(left)+" để gửi tiếp";
+    };
+    upd(); cdTimer=setInterval(upd,1000);
+  } else { btn.disabled=false; btn.textContent="Gửi"; }
+}
 $("form").addEventListener("submit", async e=>{
   e.preventDefault();
+  const btn=$("sendBtn"), msg=$("msg");
+  let L=getLimit();
+  if(L.until>Date.now()){ tickCooldown(); return; }
   const email=$("email").value.trim();
   const text=$("content").value.trim();
-  const msg=$("msg");
   if(!email.toLowerCase().endsWith("@gmail.com")){
     msg.textContent="⚠️ Vui lòng nhập đúng địa chỉ Gmail (@gmail.com)"; return;
   }
-  msg.textContent="Đang gửi...";
+  btn.disabled=true; btn.textContent="Đang gửi...";
+  msg.textContent="";
   try{
     const r=await fetch(FORM_URL,{
       method:"POST",
@@ -309,20 +491,31 @@ $("form").addEventListener("submit", async e=>{
     });
     const d=await r.json().catch(()=>({}));
     if(r.ok && (d.success===true || d.success==="true")){
-      msg.textContent="✅ Đã gửi! Mình sẽ nhắn qua Gmail cho bạn."; e.target.reset();
+      if(Date.now()-L.last > RESET_HOURS*3600000) L.count=0;
+      L.count++;
+      const wait=WAITS[Math.min(L.count-1,WAITS.length-1)];
+      L.last=Date.now();
+      L.until=Date.now()+wait*60000;
+      setLimit(L);
+      e.target.reset();
+      msg.textContent="✅ Đã gửi! Mình sẽ nhắn qua Gmail cho bạn. Tin tiếp theo gửi được sau "+wait+" phút.";
+      tickCooldown();
     } else {
       msg.textContent="❌ Chưa gửi được: "+(d.message||"thử lại nhé.");
+      btn.disabled=false; btn.textContent="Gửi";
     }
-  }catch(err){ msg.textContent="❌ Không có mạng hoặc link form sai."; }
+  }catch(err){
+    msg.textContent="❌ Không có mạng hoặc link form sai.";
+    btn.disabled=false; btn.textContent="Gửi";
+  }
 });
 
-/* ---------- Tài khoản ---------- */
+/* Tài khoản */
 const overlay=$("overlay");
 function getUsers(){ try{return JSON.parse(localStorage.getItem("users")||"{}")}catch(e){return {}} }
 function saveUsers(u){ try{localStorage.setItem("users",JSON.stringify(u))}catch(e){} }
 function getSession(){ try{return JSON.parse(localStorage.getItem("session")||"null")}catch(e){return null} }
 function setSession(s){ try{ s?localStorage.setItem("session",JSON.stringify(s)):localStorage.removeItem("session") }catch(e){} }
-
 async function hash(text){
   if(window.crypto&&crypto.subtle){
     const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
@@ -333,7 +526,6 @@ async function hash(text){
 function openBox(){ overlay.style.display="block"; render(); }
 function closeBox(){ overlay.style.display="none"; }
 function toggleReg(){ const r=$("regBox"); r.style.display=r.style.display==="block"?"none":"block"; }
-
 function render(){
   const s=getSession();
   $("userBox").style.display=s?"block":"none";
@@ -341,9 +533,10 @@ function render(){
   const av=$("avatar");
   if(s){
     $("uName").textContent=s.name; $("uMail").textContent=s.email;
-    $("uImg").src=s.picture||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><rect width="70" height="70" fill="#ff416c"/><text x="35" y="47" font-size="34" text-anchor="middle" fill="#fff">'+s.name.charAt(0).toUpperCase()+'</text></svg>');
-    av.innerHTML=s.picture?`<img src="${s.picture}" alt="">`:s.name.charAt(0).toUpperCase();
+    $("uImg").src=s.picture||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><rect width="70" height="70" fill="#ff416c"/><text x="35" y="47" font-size="34" text-anchor="middle" fill="#fff">'+esc(s.name.charAt(0).toUpperCase())+'</text></svg>');
+    av.innerHTML=s.picture?`<img src="${esc(s.picture)}" alt="">`:esc(s.name.charAt(0).toUpperCase());
   } else av.textContent="👤";
+  renderSetAcc(); renderOwner();
 }
 async function register(){
   const name=$("rName").value.trim(),email=$("rEmail").value.trim().toLowerCase(),pass=$("rPass").value,n=$("rNote");
@@ -353,38 +546,43 @@ async function register(){
   const users=getUsers();
   if(users[email]){ n.textContent="Email này đã đăng ký rồi."; return; }
   users[email]={name,pass:await hash(pass)}; saveUsers(users);
-  setSession({name,email}); n.textContent=""; render();
+  setSession({name,email}); n.textContent=""; render(); renderPosts();
 }
 async function login(){
   const email=$("lEmail").value.trim().toLowerCase(),pass=$("lPass").value,n=$("lNote");
   const u=getUsers()[email];
   if(!u||u.pass!==await hash(pass)){ n.style.color="#ff7a93"; n.textContent="Sai email hoặc mật khẩu."; return; }
-  setSession({name:u.name,email}); n.textContent=""; render();
+  setSession({name:u.name,email}); n.textContent=""; render(); renderPosts();
 }
 function logout(){
   setSession(null);
   if(window.google&&google.accounts) google.accounts.id.disableAutoSelect();
-  render();
+  render(); renderPosts();
 }
 
-/* ---------- Đăng nhập Google ---------- */
-function parseJwt(t){
-  const p=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+/* Đăng nhập Google */
+function setGNote(err){
+  const g=$("gNote");
+  if(err){
+    g.style.color="#ff7a93";
+    g.innerHTML="❌ Không tải được Google. Kiểm tra mạng rồi bấm thử lại.<br>Địa chỉ trang: <b>"+esc(location.origin)+"</b>";
+    $("gbtn").innerHTML='<button class="ghost" onclick="location.reload()">Đăng nhập bằng Google (thử lại)</button>';
+  } else {
+    g.style.color="#aaa";
+    g.innerHTML="Địa chỉ trang này:<br><b>"+esc(location.origin)+"</b>";
+  }
+}
+function parseJwt(tk){
+  const p=tk.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
   return JSON.parse(decodeURIComponent(atob(p).split("").map(c=>"%"+("00"+c.charCodeAt(0).toString(16)).slice(-2)).join("")));
 }
 function onGoogle(resp){
   const d=parseJwt(resp.credential);
-  setSession({name:d.name,email:d.email,picture:d.picture}); render();
+  setSession({name:d.name,email:d.email,picture:d.picture}); render(); renderPosts();
 }
 window.addEventListener("load",()=>{
-  render();
-  const g=$("gNote");
-  g.style.color="#aaa";
-  g.innerHTML="Địa chỉ trang này:<br><b>"+location.origin+"</b>";
-  if(!GOOGLE_CLIENT_ID){
-    $("gbtn").innerHTML='<button class="ghost" onclick="alert(\'Cần dán Google Client ID vào code trước nhé!\')">Đăng nhập bằng Google</button>';
-    return;
-  }
+  setGNote(false);
+  if(!GOOGLE_CLIENT_ID) return;
   let tries=0;
   const wait=setInterval(()=>{
     tries++;
@@ -394,12 +592,14 @@ window.addEventListener("load",()=>{
       google.accounts.id.renderButton($("gbtn"),{theme:"filled_blue",size:"large",text:"signin_with",width:280});
     } else if(tries>16){
       clearInterval(wait);
-      $("gbtn").innerHTML='<button class="ghost" onclick="location.reload()">Đăng nhập bằng Google (thử lại)</button>';
-      g.style.color="#ff7a93";
-      g.innerHTML="❌ Không tải được Google. Kiểm tra mạng rồi bấm thử lại.<br>Địa chỉ trang: <b>"+location.origin+"</b>";
+      setGNote(true);
     }
   },300);
 });
+
+/* Khởi động */
+$("gBest").textContent=getBest();
+renderVideos(); renderPosts(); render(); tickCooldown();
 </script>
 </body>
 </html>

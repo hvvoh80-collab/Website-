@@ -191,7 +191,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 
 <div id="page-game" class="page"><section>
 <div id="gLobby">
-<h2>🎮 Game</h2>
+<h2>🎮 Game <button class="act" style="padding:2px 10px" onclick="gHelp()">?</button></h2>
 <input class="sq" id="qGame" placeholder="🔎 Tìm game..." oninput="searchGames()">
 <div id="gRecentWrap" style="display:none"><h3 class="gsec">Tiếp Tục</h3><div id="gRecent" class="gscroll"></div></div>
 <h3 class="gsec">Đề Xuất Cho Bạn</h3>
@@ -208,7 +208,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 </section></div>
 
 <div id="page-mygames" class="page"><section>
-<div class="rowh"><h2>📁 Game của tôi</h2><button class="plus" onclick="pickGameFile()">+</button></div>
+<div class="rowh"><h2>📁 Game của tôi <button class="act" style="padding:2px 10px" onclick="gHelp()">?</button></h2><button class="plus" onclick="pickGameFile()">+</button></div>
 <input type="file" id="gFile" hidden>
 <div id="myList"></div>
 </section></div>
@@ -239,6 +239,11 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <div id="feed-gposts"></div></div>
 </section></div>
 
+<div id="page-gdetail" class="page"><section>
+<button class="back" onclick="go('game')">← Quay lại</button>
+<div id="gdBox"></div>
+</section></div>
+
 <div id="page-rules" class="page"><section class="rules">
 <h2>📜 Luật lệ</h2>
 <ol>
@@ -249,6 +254,26 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 
 <div id="page-upd" class="page"><section class="upd">
 <h2>📝 Thông tin cập nhật</h2>
+<h3>Bản 1.8 — 12/12/2026</h3>
+<ul>
+<li>Năm sinh: nhập khi đăng ký (tối đa 4 số), lấy từ tài khoản Google nếu có, được đổi 1 lần</li>
+<li>Tạo nhóm có giao diện riêng: tên bắt buộc, mô tả và ảnh không bắt buộc</li>
+<li>Chủ nhóm xóa được nhóm (có hỏi Có / Không)</li>
+<li>Đổi tài khoản kiểu Roblox: bấm tài khoản đã lưu để chuyển, không cần đăng nhập lại</li>
+</ul>
+<h3>Bản 1.75 — 12/12/2026 (sửa lỗi)</h3>
+<ul>
+<li>Sửa lỗi lưu game không được, báo lỗi rõ ràng hơn</li>
+<li>Sửa lỗi tạo nhóm, xóa nhóm và đổi tài khoản</li>
+</ul>
+<h3>Bản 1.7 — 12/12/2026</h3>
+<ul>
+<li>Game của tôi: bỏ nút Chơi, thêm nút Sửa (tên, mô tả, chế độ, độ tuổi, link tải, ảnh)</li>
+<li>Phát hành game cần link tải; có ảnh bìa ngang, ảnh nhỏ, mô tả</li>
+<li>Trang game kiểu Roblox: nút Tải về, like, không thích, thông tin độ tuổi, nhóm cộng đồng, game ngẫu nhiên ở cuối trang</li>
+<li>Hiện năm sinh trong Tài khoản</li>
+<li>Nút ? hướng dẫn tạo và đăng game</li>
+</ul>
 <h3>Bản 1.6 — 12/12/2026</h3>
 <ul>
 <li>Bấm vào video để xem trang chi tiết kiểu YouTube, bấm ảnh để xem; có like, không thích, bình luận, nút đăng ký kênh</li>
@@ -351,6 +376,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <div id="regBox">
 <input type="text" id="rName" placeholder="Tên của bạn (2–20 ký tự)" maxlength="20">
 <input type="email" id="rEmail" placeholder="Email">
+<input type="text" id="rBirth" placeholder="Năm sinh (4 số, ví dụ 2010)" maxlength="4" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
 <input type="password" id="rPass" placeholder="Mật khẩu (từ 6 ký tự)">
 <button class="main" onclick="register()">Đăng ký</button>
 <p class="note" id="rNote"></p>
@@ -375,6 +401,11 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <p class="small" id="pubFile"></p>
 <input type="text" id="pTitleG" placeholder="Tên game" maxlength="60">
 <input type="text" id="pUrl" placeholder="Hoặc dán link game web (https://...)">
+<input type="text" id="pDl" placeholder="Link TẢI game (bắt buộc, https://...)">
+<textarea id="pDesc" rows="3" maxlength="500" placeholder="Mô tả game"></textarea>
+<input type="text" id="pCover" placeholder="Link ảnh bìa ngang (https://...)">
+<textarea id="pShots" rows="3" placeholder="Link ảnh nhỏ, mỗi dòng 1 link (tối đa 4)"></textarea>
+<label class="small"><input type="checkbox" id="pSrv"> 👥 Tạo nhóm cộng đồng cho game này</label>
 <h4>⚙️ Chế độ</h4>
 <div class="seg" id="modeSeg">
 <button data-m="private" onclick="setMode('private')">🔒 Riêng tư</button>
@@ -460,7 +491,7 @@ function closeSet(){$("setOverlay").style.display="none";}
 function setView(v){["main","acc","sec","two"].forEach(x=>$("sv-"+x).style.display=x===v?"block":"none");renderSet();}
 function renderSet(){
 const s=CU;
-$("accInfo").innerHTML=s?"<b>"+esc(s.name)+"</b><br>📧 "+esc(s.email)+"<br>🆔 ID: <b>"+(s.accountId?"#"+s.accountId:"đang tạo...")+"</b>"+(s.profileErr?"<br>⚠️ "+esc(s.profileErr):""):"Bạn chưa đăng nhập.";
+$("accInfo").innerHTML=s?"<b>"+esc(s.name)+"</b><br>📧 "+esc(s.email)+"<br>🆔 ID: <b>"+(s.accountId?"#"+s.accountId:"đang tạo...")+"</b><br>🎂 Năm sinh: <b>"+(s.birthYear||"chưa khai")+"</b>"+(s.profileErr?"<br>⚠️ "+esc(s.profileErr):""):"Bạn chưa đăng nhập.";
 $("accSwitch").style.display=s?"block":"none";
 $("accOut").style.display=s?"block":"none";
 $("accLogin").style.display=s?"none":"block";
@@ -662,10 +693,16 @@ renderVideos();renderLobby();render();
   </script>
   <script>
 const NOFB="⚠️ Chưa cài Firebase hoặc Firebase bị lỗi nên chưa dùng được đăng nhập và bài đăng chung.";
-let auth=null,db=null,fbOK=false,pendingName=null,hashDone=false;
+let auth=null,db=null,fbOK=false,pendingName=null,pendingBirth=null,hashDone=false;
 try{
 if(String(firebaseConfig.apiKey).startsWith("DÁN"))throw new Error("no config");
-firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
+firebase.initializeApp(firebaseConfig);
+var SLOTS=[];try{SLOTS=JSON.parse(localStorage.getItem("accSlots")||"[]");}catch(e){}
+SLOTS.forEach(function(id){try{firebase.initializeApp(firebaseConfig,id);}catch(e){}});
+var ACT="main";try{ACT=localStorage.getItem("activeSlot")||"main";}catch(e){}
+if(ACT!=="main"&&SLOTS.indexOf(ACT)<0)ACT="main";
+var _app=ACT==="main"?firebase.app():firebase.app(ACT);
+auth=_app.auth();db=_app.firestore();
 try{db.settings({experimentalForceLongPolling:true,useFetchStreams:false,merge:true});}catch(e){}
 fbOK=true;
 }catch(e){fbOK=false;}
@@ -696,13 +733,16 @@ const name=$("rName").value.trim(),email=$("rEmail").value.trim(),pass=$("rPass"
 if(!name||!email||!pass){n.textContent="Điền đủ thông tin nhé.";return;}
 if(name.length<2||name.length>20){n.textContent="Tên cần từ 2 đến 20 ký tự.";return;}
 if(pass.length<6){n.textContent="Mật khẩu cần từ 6 ký tự.";return;}
+const by=parseInt($("rBirth").value,10),yr=new Date().getFullYear();
+if(!(by>=yr-100&&by<=yr)){n.textContent="Nhập năm sinh hợp lệ nhé (chỉ khai 1 lần, sau này không đổi được).";return;}
+pendingBirth=by;
 try{
 pendingName=name;
 const cr=await auth.createUserWithEmailAndPassword(email,pass);
 try{await cr.user.updateProfile({displayName:name});}catch(e){}
 try{await cr.user.sendEmailVerification();}catch(e){}
 n.style.color="#7bd88f";n.textContent="✅ Đã tạo tài khoản! Kiểm tra email để xác minh.";
-}catch(e){pendingName=null;n.textContent=viErr(e);}
+}catch(e){pendingName=null;pendingBirth=null;n.textContent=viErr(e);}
 }
 function logout(){switchMode=false;closeSet();closeBox();if(fbOK)auth.signOut();}
 
@@ -721,7 +761,7 @@ await db.runTransaction(async tx=>{
 const c=await tx.get(iref);
 if(c.exists)throw new Error("ID_TAKEN");
 tx.set(iref,{uid:u.uid});
-tx.set(ref,{accountId:n,name:name,nameChangedAt:firebase.firestore.Timestamp.fromMillis(0),security:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+tx.set(ref,{accountId:n,name:name,...(pendingBirth?{birthYear:pendingBirth}:{}),nameChangedAt:firebase.firestore.Timestamp.fromMillis(0),security:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 });
 done=true;
 }catch(e){if(e.message!=="ID_TAKEN"&&i>=7)throw e;if(e.message!=="ID_TAKEN"&&e.code!=="aborted")throw e;}
@@ -854,7 +894,7 @@ lastErr.message=lastErr.message+why;
 }
 throw lastErr;
 }
-pendingName=null;
+pendingName=null;pendingBirth=null;
 CU={...CU,name:p.name,accountId:p.accountId,security:!!p.security,nameChangedAt:(p.nameChangedAt&&p.nameChangedAt.toMillis)?p.nameChangedAt.toMillis():0,birthYear:p.birthYear||0,profileErr:""};
 }catch(e){CU.profileErr=(e.code?e.code+": ":"")+e.message;}
 render();afterAuth();
@@ -1259,6 +1299,204 @@ gpUnsub=db.collection("gposts").where("gid","==",id).onSnapshot(s=>{FEEDS.gposts
 }
 function closeGroup(){if(gpUnsub){gpUnsub();gpUnsub=null;}curGid=null;$("gpList").style.display="block";$("gpView").style.display="none";}
 function groupPost(){if(curGid)openCompose("gposts");}
+</script>
+<script>
+/* ===== v1.7 ===== */
+let editGid=null;
+const AGEINFO=a=>a<=1?"Mọi lứa tuổi: nội dung nhẹ nhàng, phù hợp cả trẻ em.":a<13?"Từ "+a+"+: phù hợp trẻ nhỏ, có thể có chút hành động hoạt hình.":a<16?"13+: có thể có bạo lực nhẹ, ngôn ngữ thô nhẹ hoặc tình huống hơi đáng sợ.":a<18?"16+: có thể có bạo lực rõ hơn, ngôn ngữ mạnh, chủ đề người lớn nhẹ.":"18+: nội dung người lớn như bạo lực mạnh hoặc ngôn ngữ nặng. Không dành cho người dưới 18 tuổi.";
+function gHelp(){alert("📘 CÁCH TẠO VÀ ĐĂNG GAME\n\n1. Làm game (HTML5, Godot xuất Web, ...).\n2. Đưa file game (để người khác tải) lên chỗ có link tải: Google Drive (bật chia sẻ), MediaFire, itch.io, GitHub...\n3. Vào Game của tôi, bấm dấu + (chọn file .html) hoặc bấm 'Phát hành bằng link'.\n4. Điền tên, mô tả, LINK TẢI, link ảnh bìa ngang và ảnh nhỏ.\n5. Chọn chế độ: Riêng tư (chỉ mình bạn) / Không công khai (ai có link mới thấy) / Công khai (hiện ở Game cộng đồng).\n6. Chọn độ tuổi, tick tạo nhóm nếu muốn, rồi bấm Phát hành.\n\nSau này bấm ✏️ Sửa để đổi tên, mô tả, chế độ...");}
+/* Phát hành / Sửa */
+const _op=openPub;
+openPub=function(n,h,note){editGid=null;_op(n,h,note);["pDl","pDesc","pCover","pShots"].forEach(i=>$(i).value="");$("pSrv").checked=false;$("pSrv").parentNode.style.display="block";$("pubBtn").textContent="Phát hành";};
+function parseShots(){return $("pShots").value.split("\n").map(x=>x.trim()).filter(okUrl).slice(0,4);}
+publishGame=async function(){
+const n=$("pubNote");n.style.color="#ff7a93";if(!CU)return;
+const title=$("pTitleG").value.trim(),url=$("pUrl").value.trim(),dl=$("pDl").value.trim(),cover=$("pCover").value.trim(),age=+$("pAge").value,desc=$("pDesc").value.trim().slice(0,500);
+if(!title){n.textContent="Đặt tên cho game nhé.";alert("Đặt tên cho game nhé.");return;}
+if(!okUrl(dl)){n.textContent="Cần LINK TẢI game bắt đầu bằng https://";alert("Cần LINK TẢI game (bắt đầu bằng https://) nhé.");return;}
+if(cover&&!okUrl(cover)){n.textContent="Link ảnh bìa không hợp lệ.";return;}
+const common={title:title.slice(0,60),desc:desc,mode:pubState.mode,ageMin:age,dl:dl,cover:cover,shots:parseShots()};
+$("pubBtn").disabled=true;n.style.color="#aaa";n.textContent="Đang lưu...";
+try{
+if(editGid){await db.collection("games").doc(editGid).update({...common,...(commGames[editGid]&&commGames[editGid].likes?{}:{likes:{}})});delete commGames[editGid];closePub();loadMyGames();return;}
+let kind="link",html="";
+if(pubState.html){kind="html";html=pubState.html;}else if(url&&!okUrl(url)){n.textContent="Link game web không hợp lệ.";$("pubBtn").disabled=false;return;}
+const doc={uid:CU.uid,name:CU.name,aid:CU.accountId,...common,kind:kind,url:kind==="link"?url:"",likes:{},createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+const ref=await db.collection("games").add(doc);
+if(kind==="html"){try{await ref.collection("files").doc("main").set({html:html});}catch(e){await ref.delete().catch(()=>{});throw e;}}
+if($("pSrv").checked){const g=await db.collection("groups").add({name:title.slice(0,30),ownerUid:CU.uid,ownerName:CU.name,members:{[CU.uid]:true},createdAt:firebase.firestore.FieldValue.serverTimestamp()});await ref.update({gid:g.id});}
+closePub();go("mygames");
+}catch(e){n.style.color="#ff7a93";n.textContent="❌ "+e.message;alert("❌ Lưu không được: "+e.message);$("pubBtn").disabled=false;}
+};
+async function editGame(id){
+const d=await db.collection("games").doc(id).get();if(!d.exists)return;const g=d.data();commGames[id]={id,...g};
+openPub("",null,"");editGid=id;
+$("pubFile").textContent="✏️ Sửa game";$("pTitleG").value=g.title||"";$("pUrl").value=g.url||"";$("pDl").value=g.dl||"";$("pDesc").value=g.desc||"";$("pCover").value=g.cover||"";$("pShots").value=(g.shots||[]).join("\n");$("pAge").value=g.ageMin||1;ageChange();setMode(g.mode||"private");$("pSrv").parentNode.style.display="none";$("pubBtn").textContent="Lưu";
+}
+myCard=function(g){
+const link=g.mode!=="private"?'<button class="act" onclick="copyLink(\''+g.id+'\')">🔗 Link</button>':"";
+return '<div class="card"><b>'+esc(g.title)+'</b><div class="small" style="margin:4px 0 8px">'+MODES[g.mode][0]+' · 🔞 '+ageLabel(g.ageMin)+'</div><div class="acts"><button class="act" onclick="openGameDetail(\''+g.id+'\')">👁 Xem trang</button><button class="act" onclick="editGame(\''+g.id+'\')">✏️ Sửa</button>'+link+'<button class="act" onclick="delGame(\''+g.id+'\')">🗑 Xóa</button></div></div>';
+};
+/* Trang chi tiết game */
+playCommunity=function(id){return openGameDetail(id);};
+async function openGameDetail(id){
+if(!fbOK)return;
+let g;
+try{const d=await db.collection("games").doc(id).get();if(!d.exists){alert("Không tìm thấy game.");return;}g={id:d.id,...d.data()};commGames[id]=g;}catch(e){alert("❌ "+e.message);return;}
+go("gdetail");window.scrollTo(0,0);
+const shots=(g.shots||[]).filter(okUrl),cover=okUrl(g.cover)?g.cover:(shots[0]||"");
+const h=hue(g.title);
+$("gdBox").innerHTML='<div class="vthumb" id="gdCover" style="background:linear-gradient(135deg,hsl('+h+',80%,50%),hsl('+((h+60)%360)+',80%,40%))">'+(cover?'<img src="'+esc(cover)+'" alt="">':'<span style="font-size:60px">🎮</span>')+'</div>'
++'<div class="gscroll" style="margin:8px 0">'+shots.map(u=>'<img src="'+esc(u)+'" style="height:60px;border-radius:8px;margin-right:6px;cursor:pointer" onclick="$(\'gdCover\').innerHTML=\'<img src=&quot;'+esc(u)+'&quot;>\'">').join("")+'</div>'
++'<h2 style="margin:6px 0">'+esc(g.title)+'</h2><small>👤 '+esc(g.name)+' · 🔞 '+ageLabel(g.ageMin)+'</small>'
++'<button class="main" style="margin-top:10px" onclick="dlGame(\''+id+'\')">⬇️ Tải về</button><div class="acts" id="gdActs" style="margin:8px 0"></div>'
++'<div class="card"><b>🔞 Độ tuổi '+ageLabel(g.ageMin)+'</b><p class="small" style="margin-top:4px">'+esc(AGEINFO(g.ageMin))+'</p></div>'
++(g.desc?'<div class="card"><b>📝 Mô tả</b><p class="ptext" style="margin-top:4px">'+esc(g.desc)+'</p></div>':"")
++'<div class="card"><b>👥 Cộng đồng</b><p class="small" style="margin:4px 0">'+(g.gid?'Nhóm cộng đồng của game này. Ai muốn thì vào.':'Game này chưa có nhóm cộng đồng. Tác giả: <b>'+esc(g.name)+'</b>')+'</p>'+(g.gid?'<button class="ghost" onclick="gdGroup(\''+g.gid+'\')">👥 Vào nhóm</button>':"")+'</div>'
++'<h3 style="margin-top:18px">🎲 Game khác cho bạn</h3><div id="gdRand"></div>';
+gdActs(g);
+try{const s=await db.collection("games").where("mode","==","public").limit(30).get();
+const l=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.id!==id).sort(()=>Math.random()-.5).slice(0,6);l.forEach(x=>commGames[x.id]=x);
+$("gdRand").innerHTML=l.length?l.map(ccard).join(""):'<p class="small">Chưa có game khác.</p>';}catch(e){}
+}
+function gdActs(g){
+const l=g.likes||{},v=Object.values(l),m=CU?l[CU.uid]:0;
+$("gdActs").innerHTML='<button class="act '+(m===1?"on":"")+'" onclick="gdLike(\''+g.id+'\',1)">👍 '+v.filter(x=>x===1).length+'</button><button class="act '+(m===-1?"on":"")+'" onclick="gdLike(\''+g.id+'\',-1)">👎 '+v.filter(x=>x===-1).length+'</button>';
+}
+async function gdLike(id,val){
+if(needLogin("Đăng nhập để like hoặc không thích nhé!"))return;
+const g=commGames[id],l={...(g.likes||{})},cur=l[CU.uid]||0;
+try{await db.collection("games").doc(id).update({["likes."+CU.uid]:cur===val?firebase.firestore.FieldValue.delete():val});
+if(cur===val)delete l[CU.uid];else l[CU.uid]=val;g.likes=l;gdActs(g);}catch(e){alert("❌ "+e.message);}
+}
+async function dlGame(id){
+if(needLogin("Đăng nhập để tải game nhé!"))return;
+const g=commGames[id];if(!(await ensureAge(g.ageMin)))return;
+if(!okUrl(g.dl)){alert("Game này chưa có link tải hợp lệ.");return;}
+window.open(g.dl,"_blank","noopener");
+}
+async function gdGroup(gid){
+if(needLogin("Đăng nhập để vào nhóm nhé!")||!profileReady())return;
+go("groups");
+try{const d=await db.collection("groups").doc(gid).get();if(d.exists&&d.data().members&&d.data().members[CU.uid])openGroup(gid);else joinGroup(gid);}catch(e){alert("❌ "+e.message);}
+}
+ccard=function(g){
+const h=hue(g.title),c=okUrl(g.cover)?'<img src="'+esc(g.cover)+'" style="width:100%;height:100%;object-fit:cover" alt="">':"🎮";
+return '<div class="gcard" onclick="openGameDetail(\''+g.id+'\')"><div class="gthumb" style="overflow:hidden;background:linear-gradient(135deg,hsl('+h+',80%,50%),hsl('+((h+60)%360)+',80%,40%))">'+c+'</div><div class="gname">'+esc(g.title)+'</div><div class="gmeta">👤 '+esc(g.name)+' · '+ageLabel(g.ageMin)+'</div></div>';
+};
+loadCommunityGames();
+</script>
+<script>
+/* ===== v1.8: năm sinh ===== */
+let BM={src:"self",ch:0};
+async function loadBM(){if(!fbOK||!CU)return;try{const d=await db.collection("users").doc(CU.uid).get();if(d.exists){const x=d.data();BM={src:x.birthSrc||"self",ch:x.birthChanges||0};CU.birthYear=x.birthYear||CU.birthYear;}}catch(e){}renderSet();}
+const _os=openSet;openSet=function(){_os();loadBM();};
+const _rs=renderSet;
+renderSet=function(){
+_rs();if(!CU)return;
+let h="";
+if(!CU.birthYear)h='<input id="bmIn" class="sq" maxlength="4" inputmode="numeric" placeholder="Năm sinh (4 số)" oninput="this.value=this.value.replace(/\\D/g,\'\').slice(0,4)"><button class="main" onclick="saveBirth(false)">Lưu năm sinh (khai 1 lần)</button>';
+else if(BM.src==="google")h='<p class="small">🔒 Năm sinh lấy từ tài khoản Google nên không đổi được.</p>';
+else if(BM.ch<1)h='<input id="bmIn" class="sq" maxlength="4" inputmode="numeric" placeholder="Năm sinh mới (4 số)" oninput="this.value=this.value.replace(/\\D/g,\'\').slice(0,4)"><button class="ghost" onclick="saveBirth(true)">Đổi năm sinh (còn 1 lần miễn phí)</button>';
+else h='<p class="small">🔒 Bạn đã đổi năm sinh 1 lần. Đổi tiếp cần trả 10₫ (chưa có thanh toán, hãy liên hệ chủ kênh).</p>';
+$("accInfo").insertAdjacentHTML("beforeend",'<div style="margin-top:8px">'+h+'</div>');
+};
+async function saveBirth(change){
+const y=parseInt(($("bmIn").value||"").trim(),10),now=new Date().getFullYear();
+if(!(y>=1900&&y<=now)){alert("Nhập năm sinh 4 số hợp lệ.");return;}
+if(change&&!confirm("Bạn chỉ được đổi 1 lần miễn phí. Đổi thành "+y+"?"))return;
+try{await db.collection("users").doc(CU.uid).update(change?{birthYear:y,birthChanges:1}:{birthYear:y,birthSrc:"self",birthChanges:0});
+CU.birthYear=y;BM=change?{src:BM.src,ch:1}:{src:"self",ch:0};renderSet();}catch(e){alert("❌ "+e.message);}
+}
+googleLogin=async function(){
+const n=$("lNote");n.style.color="#ff7a93";
+if(!fbOK){n.textContent=NOFB;return;}
+try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+p.addScope("https://www.googleapis.com/auth/user.birthday.read");
+const r=await auth.signInWithPopup(p);switchMode=false;closeBox();
+const tk=r.credential&&r.credential.accessToken;if(tk)googleBirth(tk,r.user.uid);}
+catch(e){n.textContent=viErr(e);}
+};
+async function googleBirth(tk,uid){
+try{
+const r=await fetch("https://people.googleapis.com/v1/people/me?personFields=birthdays",{headers:{Authorization:"Bearer "+tk}});
+const j=await r.json(),b=(j.birthdays||[]).find(x=>x.date&&x.date.year);
+if(!b)return;
+for(let i=0;i<20&&!(CU&&CU.uid===uid&&CU.accountId);i++)await new Promise(z=>setTimeout(z,750));
+if(!CU||CU.birthYear)return;
+await db.collection("users").doc(uid).update({birthYear:b.date.year,birthSrc:"google",birthChanges:0});
+CU.birthYear=b.date.year;BM={src:"google",ch:0};renderSet();
+}catch(e){}
+}
+</script>
+<div id="grpOverlay" style="display:none;position:fixed;inset:0;background:#000a;z-index:45;overflow:auto;padding:16px"><div class="box">
+<h3>👥 Tạo nhóm</h3>
+<input id="gName" class="sq" maxlength="30" placeholder="Tên nhóm (bắt buộc)">
+<textarea id="gDesc" rows="3" maxlength="300" placeholder="Mô tả (không bắt buộc)"></textarea>
+<input type="file" id="gImgF" accept="image/*">
+<img id="gImgP" style="display:none;max-width:100%;border-radius:10px;margin-top:8px" alt="">
+<button class="main" id="gGo" onclick="submitGroup()">Tạo nhóm</button>
+<button class="ghost" onclick="$('grpOverlay').style.display='none'">Hủy</button>
+<p class="note" id="gNote"></p></div></div>
+<div id="accOverlay" style="display:none;position:fixed;inset:0;background:#000a;z-index:45;overflow:auto;padding:16px"><div class="box">
+<h3>🔄 Đổi tài khoản</h3><div id="accList"></div>
+<button class="main" onclick="addAccount()">➕ Thêm tài khoản</button>
+<button class="ghost" onclick="$('accOverlay').style.display='none'">Đóng</button></div></div>
+<script>
+/* ===== v1.8 / 1.75 ===== */
+function askYN(msg){return new Promise(res=>{const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:#000b;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px";d.innerHTML='<div class="box" style="max-width:340px;text-align:center"><p style="margin-bottom:14px">'+esc(msg)+'</p><button class="main" id="yy">Có</button><button class="ghost" id="nn">Không</button></div>';document.body.appendChild(d);d.querySelector("#yy").onclick=()=>{d.remove();res(true);};d.querySelector("#nn").onclick=()=>{d.remove();res(false);};});}
+/* Tạo nhóm */
+let grpImg="";
+createGroup=function(){
+if(!fbOK){alert(NOFB);return;}
+if(needLogin("Đăng nhập để tạo nhóm nhé!")||!profileReady())return;
+grpImg="";$("gName").value="";$("gDesc").value="";$("gImgF").value="";$("gImgP").style.display="none";$("gNote").textContent="";$("gGo").disabled=false;
+$("grpOverlay").style.display="block";
+};
+$("gImgF").addEventListener("change",e=>{
+const f=e.target.files[0];if(!f||!f.type.startsWith("image/"))return;
+const im=new Image(),u=URL.createObjectURL(f);
+im.onload=()=>{const r=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);grpImg=c.toDataURL("image/jpeg",0.7);$("gImgP").src=grpImg;$("gImgP").style.display="block";URL.revokeObjectURL(u);};
+im.src=u;
+});
+async function submitGroup(){
+const n=$("gNote"),name=$("gName").value.trim();n.style.color="#ff7a93";
+if(name.length<2||name.length>30){n.textContent="Tên nhóm bắt buộc, từ 2 đến 30 ký tự.";return;}
+$("gGo").disabled=true;n.style.color="#aaa";n.textContent="Đang tạo...";
+try{await db.collection("groups").add({name:name,desc:$("gDesc").value.trim().slice(0,300),image:grpImg,ownerUid:CU.uid,ownerName:CU.name,members:{[CU.uid]:true},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+$("grpOverlay").style.display="none";go("groups");}
+catch(e){n.style.color="#ff7a93";n.textContent="❌ "+e.message;$("gGo").disabled=false;}
+}
+loadGroups=async function(){
+const b=$("gpBox");if(!fbOK){b.innerHTML="<p class='small'>"+NOFB+"</p>";return;}
+try{const s=await db.collection("groups").limit(100).get(),q=$("qGroup").value.trim().toLowerCase();
+const l=s.docs.map(d=>({id:d.id,...d.data()})).filter(g=>g.name.toLowerCase().includes(q));
+b.innerHTML=l.length?l.map(g=>{const mem=CU&&g.members&&g.members[CU.uid],can=CU&&(CU.uid===g.ownerUid||isOwner());
+return '<div class="cmt">'+(g.image&&String(g.image).startsWith("data:image/")?'<img src="'+esc(g.image)+'" style="width:100%;border-radius:10px;margin-bottom:6px" alt="">':"")+'<b>'+esc(g.name)+'</b>'+(g.desc?'<p class="small">'+esc(g.desc)+'</p>':"")+'<small>👑 '+esc(g.ownerName||"")+' · 👥 '+Object.keys(g.members||{}).length+'</small><br><button class="main" onclick="'+(mem?"openGroup('"+g.id+"')":"joinGroup('"+g.id+"')")+'">'+(mem?"Mở nhóm":"Vào nhóm")+'</button>'+(can?'<button class="ghost" onclick="delGroup(\''+g.id+'\')">🗑 Xóa nhóm</button>':"")+'</div>';}).join(""):"<p class='small'>Chưa có nhóm nào.</p>";
+}catch(e){b.innerHTML="<p class='small'>❌ "+esc(e.message)+"</p>";}
+};
+async function delGroup(id){
+if(!(await askYN("Bạn có chắc chắn muốn xóa nhóm này không?")))return;
+try{await db.collection("groups").doc(id).delete();loadGroups();}catch(e){alert("❌ "+e.message);}
+}
+/* Đổi tài khoản kiểu Roblox */
+function getMeta(){try{return JSON.parse(localStorage.getItem("accMeta")||"{}");}catch(e){return {};}}
+function saveMeta(slot,name,email){if(!email&&!name)return;const m=getMeta();m[slot]={name:name||"",email:email||""};try{localStorage.setItem("accMeta",JSON.stringify(m));}catch(e){}}
+auth.onAuthStateChanged(u=>{if(u)saveMeta(ACT,u.displayName||(u.email||"").split("@")[0],u.email);});
+const _rs2=renderSet;renderSet=function(){_rs2();if(CU)saveMeta(ACT,CU.name,CU.email);};
+switchAcc=function(){
+closeSet();const m=getMeta(),ids=["main",...SLOTS];
+$("accList").innerHTML=ids.map(id=>{const x=m[id];if(!x&&id!==ACT)return "";const on=id===ACT;
+return '<div class="cmt" style="cursor:pointer" onclick="useAcc(\''+id+'\')"><b>'+esc(x?x.name||"Tài khoản":"Tài khoản")+'</b>'+(on?' <small>✅ Đang dùng</small>':"")+'<br><small>'+esc(x?x.email:"")+'</small></div>';}).join("");
+$("accOverlay").style.display="block";
+};
+function useAcc(id){if(id===ACT){$("accOverlay").style.display="none";return;}try{localStorage.setItem("activeSlot",id);}catch(e){}location.reload();}
+function addAccount(){
+const id="s"+Date.now();SLOTS.push(id);
+try{localStorage.setItem("accSlots",JSON.stringify(SLOTS));localStorage.setItem("activeSlot",id);localStorage.setItem("openLogin","1");}catch(e){}
+location.reload();
+}
+try{if(localStorage.getItem("openLogin")==="1"){localStorage.removeItem("openLogin");setTimeout(()=>openBox("Đăng nhập tài khoản mới để thêm vào danh sách."),600);}}catch(e){}
 </script>
 </body>
 </html>

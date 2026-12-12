@@ -87,9 +87,11 @@ button.ghost{width:100%;padding:12px;border:1px solid #ff416c;border-radius:8px;
 .grow{position:relative;display:flex;gap:6px;margin-bottom:8px}
 .grow #nav-game{flex:1;margin-bottom:0}
 #drawer .mini{width:46px;flex:none;margin-bottom:0;text-align:center;padding:14px 0}
-#gPop{display:none;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:-6px;background:#1c1c26;border:1px solid #ff416c;border-radius:12px;padding:4px;z-index:30;white-space:nowrap}
-#drawer #gPop button{margin:0;background:#ff416c;font-size:14px;padding:10px}
+#gPop,#cPop{display:none;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:-6px;background:#1c1c26;border:1px solid #ff416c;border-radius:12px;padding:4px;z-index:30;white-space:nowrap}
+#drawer #gPop button,#drawer #cPop button{margin:0;background:#ff416c;font-size:14px;padding:10px}
 #drawer .bottom{position:absolute;left:14px;right:14px;bottom:20px;width:auto;margin:0}
+#drawer .bottom2{position:absolute;left:14px;right:14px;bottom:78px;width:auto;margin:0}
+.grow #nav-comm{flex:1;margin-bottom:0}.sq{width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#1c1c26;color:#fff;margin:8px 0;font-size:15px}.vthumb{position:relative;cursor:pointer;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}.vthumb img,.vthumb iframe{width:100%;height:100%;border:0;object-fit:cover}.vthumb .play{position:absolute}.toast{position:fixed;left:12px;right:12px;top:12px;z-index:60;background:#ff416c;color:#fff;padding:14px;border-radius:12px;font-weight:700}.dot{color:#ff4d4d}.rules ol{padding-left:20px}.rules li{margin:10px 0;line-height:1.5}
 #overlay,#setOverlay,#composeOverlay,#pubOverlay,#verOverlay{display:none;position:fixed;inset:0;background:#000a;overflow-y:auto;padding:16px}
 #overlay{z-index:30}#setOverlay{z-index:31}#composeOverlay{z-index:32}#pubOverlay{z-index:33}#verOverlay{z-index:40}
 .box{max-width:380px;margin:30px auto;background:#1c1c26;border-radius:16px;padding:20px;position:relative}
@@ -136,13 +138,14 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <h3>🎬 Menu</h3>
 <button id="nav-home" class="on" onclick="go('home')">🏠 Trang chủ</button>
 <button id="nav-posts" onclick="go('posts')">📢 Bài đăng</button>
-<button id="nav-comm" onclick="go('comm')">👥 Bài đăng của mọi người</button>
+<div class="grow"><button id="nav-comm" onclick="go('comm')">👥 Bài đăng của mọi người</button><button id="cMore" class="mini" onclick="event.stopPropagation();$('cPop').style.display='block'">⋯</button><div id="cPop"><button onclick="closeMenu();createGroup()">➕ Tạo nhóm</button><button onclick="go('groups')">🔎 Vào nhóm</button></div></div>
 <div class="grow">
 <button id="nav-game">🎮 Game</button>
 <button id="gMore" class="mini">⋯</button>
 <div id="gPop"><button onclick="go('mygames')">📁 Game của tôi</button></div>
 </div>
 <button id="nav-msg" onclick="go('msg')">💬 Nhắn tin</button>
+<button id="nav-rules" class="bottom2" onclick="go('rules')">📜 Luật lệ</button>
 <button id="nav-upd" class="bottom" onclick="go('upd')">📝 Thông tin cập nhật</button>
 </div>
 
@@ -180,6 +183,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <div id="page-comm" class="page"><section>
 <h2>👥 Bài đăng của mọi người</h2>
 <p class="small">Đăng nhập để đăng bài, like, bình luận. Nhấn nút + để tạo bài.</p>
+<input class="sq" id="qPosts" placeholder="🔎 Tìm bài đăng..." oninput="renderFeed('posts')">
 <div id="feed-posts"></div>
 </section>
 <button class="fab" onclick="openCompose('posts')">+</button>
@@ -188,6 +192,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <div id="page-game" class="page"><section>
 <div id="gLobby">
 <h2>🎮 Game</h2>
+<input class="sq" id="qGame" placeholder="🔎 Tìm game..." oninput="searchGames()">
 <div id="gRecentWrap" style="display:none"><h3 class="gsec">Tiếp Tục</h3><div id="gRecent" class="gscroll"></div></div>
 <h3 class="gsec">Đề Xuất Cho Bạn</h3>
 <div id="gAll"></div>
@@ -198,6 +203,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <div class="gbar"><button class="act" onclick="leaveGame()">← Thoát</button><b id="gTitle"></b></div>
 <div class="gbar" id="gHud"><span>⭐ <b id="hScore">0</b></span><span id="hExtra"></span><span>🏆 <b id="hBest">0</b></span></div>
 <div id="gStage"></div>
+<div id="gBoard" class="small"></div>
 </div>
 </section></div>
 
@@ -218,8 +224,46 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 </form>
 </section></div>
 
+<div id="page-vid" class="page"><section>
+<button class="back" onclick="go('home')">← Quay lại</button>
+<div id="vBox"></div>
+</section></div>
+
+<div id="page-groups" class="page"><section>
+<div id="gpList"><h2>👥 Nhóm</h2>
+<input class="sq" id="qGroup" placeholder="🔎 Tìm nhóm..." oninput="loadGroups()">
+<button class="main" onclick="createGroup()">➕ Tạo nhóm</button>
+<div id="gpBox"></div></div>
+<div id="gpView" style="display:none"><button class="back" onclick="closeGroup()">← Quay lại</button>
+<h2 id="gpTitle"></h2><button class="main" onclick="groupPost()">➕ Đăng bài trong nhóm</button>
+<div id="feed-gposts"></div></div>
+</section></div>
+
+<div id="page-rules" class="page"><section class="rules">
+<h2>📜 Luật lệ</h2>
+<ol>
+<li><b>Luật 1:</b> Không được spam bình luận liên tục và không được toxic (chửi bới, xúc phạm, nói lời khó nghe với người khác).</li>
+</ol>
+<p class="small">Luật lệ sẽ được cập nhật thêm sau.</p>
+</section></div>
+
 <div id="page-upd" class="page"><section class="upd">
 <h2>📝 Thông tin cập nhật</h2>
+<h3>Bản 1.6 — 12/12/2026</h3>
+<ul>
+<li>Bấm vào video để xem trang chi tiết kiểu YouTube, bấm ảnh để xem; có like, không thích, bình luận, nút đăng ký kênh</li>
+<li>Bảng xếp hạng cho từng game</li>
+<li>Thanh tìm kiếm ở Bài đăng của mọi người và Game</li>
+<li>Thông báo khi chủ kênh có bài đăng mới</li>
+<li>Nhóm: tạo nhóm, vào nhóm, đăng bài, like, bình luận (nút ⋯ cạnh Bài đăng của mọi người)</li>
+<li>Bình luận có thể thêm GIF</li>
+</ul>
+<h3>Bản 1.5 — 12/12/2026</h3>
+<ul>
+<li>Thêm mục Luật lệ (nút phía trên Thông tin cập nhật)</li>
+<li>Luật 1: không spam bình luận liên tục, không toxic</li>
+<li>ID tài khoản mới là số ngẫu nhiên 10 chữ số</li>
+</ul>
 <h3>Bản 1.4 — 12/12/2026</h3>
 <ul>
 <li>Nhắn tin dùng email của tài khoản đang đăng nhập</li>
@@ -387,8 +431,8 @@ function needLogin(m){if(CU)return false;openBox(m);return true;}
 
 /* Menu */
 function toggleMenu(){const o=$("drawer").classList.toggle("open");$("backdrop").style.display=o?"block":"none";$("gPop").style.display="none";}
-function closeMenu(){$("drawer").classList.remove("open");$("backdrop").style.display="none";$("gPop").style.display="none";}
-const PAGES=["home","posts","comm","game","msg","upd"];
+function closeMenu(){$("cPop").style.display="none";$("drawer").classList.remove("open");$("backdrop").style.display="none";$("gPop").style.display="none";}
+const PAGES=["home","posts","comm","game","msg","rules","upd"];
 function go(p){
 document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
 $("page-"+p).classList.add("active");
@@ -408,7 +452,7 @@ const showPop=()=>{$("gPop").style.display="block";};
 longPress($("nav-game"),showPop);longPress($("gMore"),showPop);
 $("nav-game").addEventListener("click",()=>{if(lpFired){lpFired=false;return;}go("game");});
 $("gMore").addEventListener("click",()=>{if(lpFired){lpFired=false;return;}showPop();});
-document.addEventListener("click",e=>{if(!e.target.closest(".grow"))$("gPop").style.display="none";});
+document.addEventListener("click",e=>{if(!e.target.closest(".grow")){$("gPop").style.display="none";$("cPop").style.display="none";}});
 
 /* Cài đặt */
 function openSet(){$("setOverlay").style.display="block";setView("main");}
@@ -667,14 +711,22 @@ async function ensureProfile(u){
 const ref=db.collection("users").doc(u.uid);
 let snap=await ref.get();
 if(!snap.exists){
-const cref=db.collection("meta").doc("counter");
 const name=(pendingName||u.displayName||(u.email||"user").split("@")[0]).slice(0,20);
+let done=false;
+for(let i=0;i<8&&!done;i++){
+const n=Math.floor(1000000000+Math.random()*9000000000);
+const iref=db.collection("ids").doc(String(n));
+try{
 await db.runTransaction(async tx=>{
-const c=await tx.get(cref);
-const n=c.exists?c.data().n+1:100001;
-tx.set(cref,{n:n});
+const c=await tx.get(iref);
+if(c.exists)throw new Error("ID_TAKEN");
+tx.set(iref,{uid:u.uid});
 tx.set(ref,{accountId:n,name:name,nameChangedAt:firebase.firestore.Timestamp.fromMillis(0),security:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 });
+done=true;
+}catch(e){if(e.message!=="ID_TAKEN"&&i>=7)throw e;if(e.message!=="ID_TAKEN"&&e.code!=="aborted")throw e;}
+}
+if(!done)throw new Error("Không tạo được ID duy nhất, thử lại nhé.");
 snap=await ref.get();
 }
 return snap.data();
@@ -879,10 +931,10 @@ const list=s.docs.map(d=>({id:d.id,...d.data()}));
 const html=list.length?list.map(c=>{
 const when=c.createdAt&&c.createdAt.toDate?c.createdAt.toDate().toLocaleString("vi-VN"):"";
 const del=(CU&&(CU.uid===c.uid||isOwner()))?' <a href="#" style="color:#ff7a93" onclick="delCm(\''+col+'\',\''+id+'\',\''+c.id+'\');return false">xóa</a>':"";
-return '<div class="cmt"><b>'+esc(c.name)+'</b>'+(c.aid?'<small>#'+c.aid+'</small>':"")+'<small>'+when+'</small>'+del+'<br>'+esc(c.text)+'</div>';
+return '<div class="cmt"><b>'+esc(c.name)+'</b>'+(c.aid?'<small>#'+c.aid+'</small>':"")+'<small>'+when+'</small>'+del+'<br>'+esc(c.text)+(c.gif&&okUrl(c.gif)?'<br><img class="pimg" style="max-width:220px" src="'+esc(c.gif)+'" alt="GIF">':"")+'</div>';
 }).join(""):"<small>Chưa có bình luận nào.</small>";
 const form=CU
-?'<textarea id="ci-'+key+'" rows="2" maxlength="300" placeholder="Bình luận với tên '+esc(CU.name)+'..."></textarea><button class="main" onclick="addCm(\''+col+'\',\''+id+'\')">Gửi bình luận</button>'
+?'<textarea id="ci-'+key+'" rows="2" maxlength="300" placeholder="Bình luận với tên '+esc(CU.name)+'..."></textarea><button class="ghost" onclick="pickGif(\''+key+'\')">🎞 '+(gifP[key]?'Đã chọn GIF':'Thêm GIF')+'</button><button class="main" onclick="addCm(\''+col+'\',\''+id+'\')">Gửi bình luận</button>'
 :'<button class="ghost" onclick="openBox(\'Đăng nhập để bình luận nhé!\')">🔐 Đăng nhập để bình luận</button>';
 box.innerHTML=html+form;
 }catch(e){box.innerHTML="<small>❌ "+esc(e.message)+"</small>";}
@@ -897,8 +949,8 @@ if(needLogin("Đăng nhập để bình luận nhé!")||!profileReady())return;
 const ta=$("ci-"+col+"_"+id),text=ta.value.trim();if(!text)return;
 ta.disabled=true;
 try{
-await db.collection(col).doc(id).collection("comments").add({uid:CU.uid,name:CU.name,aid:CU.accountId,text:text.slice(0,300),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-loadCm(col,id);
+await db.collection(col).doc(id).collection("comments").add({uid:CU.uid,name:CU.name,aid:CU.accountId,text:text.slice(0,300),...(gifP[col+"_"+id]?{gif:gifP[col+"_"+id]}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+delete gifP[col+"_"+id];loadCm(col,id);
 }catch(e){ta.disabled=false;alert("❌ "+e.message);}
 }
 async function delCm(col,id,cid){
@@ -941,7 +993,7 @@ const title=$("cTitle").value.trim(),text=$("cText").value.trim(),n=$("cNote");
 if(!title||!text){n.style.color="#ff7a93";n.textContent="Điền tiêu đề và nội dung nhé.";return;}
 $("cBtn").disabled=true;n.style.color="#aaa";n.textContent="Đang đăng...";
 try{
-await db.collection(composeCol).add({uid:CU.uid,name:CU.name,aid:CU.accountId,title:title.slice(0,100),text:text.slice(0,2000),image:composeImg,likes:{},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+await db.collection(composeCol).add({uid:CU.uid,name:CU.name,aid:CU.accountId,title:title.slice(0,100),text:text.slice(0,2000),image:composeImg,likes:{},...(composeCol==="gposts"?{gid:curGid}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 closeCompose();
 }catch(e){n.style.color="#ff7a93";n.textContent="❌ "+e.message;}
 $("cBtn").disabled=false;
@@ -1105,6 +1157,108 @@ $("gStage").insertAdjacentHTML("beforeend",'<p class="small">🎮 Tạo bởi <b
 }
 function checkHash(){const m=location.hash.match(/^#g=(\w+)$/);if(m&&fbOK)playCommunity(m[1]);}
 window.addEventListener("hashchange",checkHash);
+</script>
+<script>
+/* ===== v1.6 ===== */
+const gifP={};let curGid=null,gpUnsub=null;
+function pickGif(key){const u=prompt("Dán link ảnh GIF (https://...gif):");if(u===null)return;if(!okUrl(u)){alert("Link không hợp lệ (cần https).");return;}gifP[key]=u.trim();const i=key.indexOf("_");loadCm(key.slice(0,i),key.slice(i+1));}
+/* Video kiểu YouTube */
+function renderVideos(){
+$("list").innerHTML=videos.map((v,i)=>{
+const id=ytId(v.link);
+const thumb=id?'<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt="'+esc(v.title)+'"><div class="play">▶</div>':"🎬";
+return '<div class="video" onclick="openVid('+i+')"><div class="thumb">'+thumb+'</div><div class="info">'+(i==0?'<span class="tag">MỚI</span> ':"")+'<h3>'+esc(v.title)+'</h3><small>📅 '+esc(v.date)+'</small></div></div>';
+}).join("");
+}
+let vLikes={};
+async function openVid(i){
+const v=videos[i],id=ytId(v.link),n="v"+(videos.length-i);
+go("vid");
+$("vBox").innerHTML='<div class="vthumb" id="vTh" onclick="playVid('+i+')">'+(id?'<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><div class="play">▶</div>':'<span style="font-size:48px">🎬</span>')+'</div><h2 style="margin:12px 0 4px">'+esc(v.title)+'</h2><small>📅 '+esc(v.date)+'</small><p class="small">'+(id?"Bấm vào ảnh để xem video.":"Video này chưa có link.")+'</p><div class="acts" id="vActs"></div><a class="ghost" style="display:block;text-align:center;padding:12px;margin:10px 0" href="https://youtube.com/@quychoigame02?si=0PumQIlg4X-yzBkF" target="_blank" rel="noopener">🔔 Đăng ký kênh YouTube của mình</a><h3>💬 Bình luận</h3><div class="cmts" id="cm-vids_'+n+'" style="display:block"></div>';
+vLikes={};curV=n;
+try{if(fbOK){const d=await db.collection("vids").doc(n).get();vLikes=(d.exists&&d.data().likes)||{};}}catch(e){}
+vActs();
+if(fbOK)loadCm("vids",n);else $("cm-vids_"+n).innerHTML='<small>'+NOFB+'</small>';
+}
+let curV="";
+function vActs(){
+const vals=Object.values(vLikes),mine=CU?vLikes[CU.uid]:0;
+$("vActs").innerHTML='<button class="act '+(mine===1?"on":"")+'" onclick="vReact(1)">👍 '+vals.filter(x=>x===1).length+'</button><button class="act '+(mine===-1?"on":"")+'" onclick="vReact(-1)">👎 '+vals.filter(x=>x===-1).length+'</button>';
+}
+async function vReact(val){
+if(needLogin("Đăng nhập để like hoặc không thích nhé!")||!fbOK)return;
+const cur=vLikes[CU.uid]||0,nv=cur===val?0:val;
+try{await db.collection("vids").doc(curV).set({likes:{[CU.uid]:nv?nv:firebase.firestore.FieldValue.delete()}},{merge:true});
+if(nv)vLikes[CU.uid]=nv;else delete vLikes[CU.uid];vActs();}catch(e){alert("❌ "+e.message);}
+}
+function playVid(i){const id=ytId(videos[i].link);if(!id)return;$("vTh").onclick=null;$("vTh").innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';}
+renderVideos();
+/* Tìm kiếm */
+function searchGames(){const q=$("qGame").value.trim().toLowerCase();document.querySelectorAll("#gLobby .gcard").forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?"":"none");}
+const _rf=renderFeed;
+renderFeed=function(col){
+const f=FEEDS[col];if(!f||!f.docs)return _rf(col);
+if(col==="posts"){const q=($("qPosts").value||"").trim().toLowerCase();if(q){const all=f.docs;f.docs=all.filter(p=>((p.title||"")+(p.text||"")+(p.name||"")).toLowerCase().includes(q));_rf(col);f.docs=all;return;}}
+_rf(col);if(col==="announcements")checkNew();
+};
+/* Xếp hạng */
+const _fin=finish;
+finish=function(score,text){_fin(score,text);submitScore(curGame,score);};
+const _og=openGame;
+openGame=function(id){_og(id);loadBoard(id);};
+async function submitScore(g,score){
+if(!fbOK||!CU||!CU.accountId||!g||score<=0)return;
+try{const r=db.collection("scores").doc(g+"_"+CU.uid),d=await r.get();
+if(!d.exists||d.data().score<score)await r.set({game:g,uid:CU.uid,name:CU.name,aid:CU.accountId,score:score});
+loadBoard(g);}catch(e){}
+}
+async function loadBoard(g){
+const b=$("gBoard");if(!b)return;if(!fbOK){b.innerHTML="";return;}
+b.innerHTML="Đang tải xếp hạng...";
+try{const s=await db.collection("scores").where("game","==",g).limit(100).get();
+const l=s.docs.map(d=>d.data()).sort((a,c)=>c.score-a.score).slice(0,10);
+b.innerHTML='<h3>🏆 Bảng xếp hạng</h3>'+(l.length?l.map((x,i)=>'<div class="cmt">'+(["🥇","🥈","🥉"][i]||(i+1)+".")+' <b>'+esc(x.name)+'</b> <small>#'+x.aid+'</small> — ⭐ '+x.score+'</div>').join(""):"<small>Chưa có ai trên bảng. Chơi để lên top nhé!</small>");
+}catch(e){b.innerHTML="<small>❌ "+esc(e.message)+"</small>";}
+}
+/* Thông báo bài đăng mới */
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;t.onclick=()=>{t.remove();go("posts");};document.body.appendChild(t);setTimeout(()=>t.remove(),8000);}
+function checkNew(){
+const d=FEEDS.announcements&&FEEDS.announcements.docs;if(!CU||!d||!d.length)return;
+const p=d[0],t=ms(p);let seen=0;try{seen=+localStorage.getItem("seenAnn")||0;}catch(e){}
+if(!seen){try{localStorage.setItem("seenAnn",t);}catch(e){}return;}
+if(t>seen){$("nav-posts").innerHTML="📢 Bài đăng <span class='dot'>●</span>";
+if(!window._notified||window._notified<t){window._notified=t;toast("📢 Chủ kênh có bài mới: "+p.title);
+try{if(window.Notification&&Notification.permission==="granted")new Notification("📢 Bài đăng mới",{body:p.title});else if(window.Notification&&Notification.permission==="default")Notification.requestPermission();}catch(e){}}}
+}
+const _go2=go;
+go=function(p){_go2(p);if(p==="posts"){const d=FEEDS.announcements.docs;if(d&&d.length){try{localStorage.setItem("seenAnn",ms(d[0]));}catch(e){}}$("nav-posts").innerHTML="📢 Bài đăng";}if(p==="groups"){closeGroup();loadGroups();}};
+/* Nhóm */
+async function createGroup(){
+if(!fbOK){alert(NOFB);return;}
+if(needLogin("Đăng nhập để tạo nhóm nhé!")||!profileReady())return;
+const n=(prompt("Tên nhóm (2–30 ký tự):")||"").trim();if(n.length<2||n.length>30)return;
+try{await db.collection("groups").add({name:n,ownerUid:CU.uid,ownerName:CU.name,members:{[CU.uid]:true},createdAt:firebase.firestore.FieldValue.serverTimestamp()});go("groups");}catch(e){alert("❌ "+e.message);}
+}
+async function loadGroups(){
+const b=$("gpBox");if(!fbOK){b.innerHTML="<p class='small'>"+NOFB+"</p>";return;}
+try{const s=await db.collection("groups").limit(100).get(),q=$("qGroup").value.trim().toLowerCase();
+const l=s.docs.map(d=>({id:d.id,...d.data()})).filter(g=>g.name.toLowerCase().includes(q));
+b.innerHTML=l.length?l.map(g=>{const mem=CU&&g.members&&g.members[CU.uid];return '<div class="cmt"><b>'+esc(g.name)+'</b><br><small>👑 '+esc(g.ownerName||"")+' · 👥 '+Object.keys(g.members||{}).length+'</small><br><button class="main" onclick="'+(mem?"openGroup('"+g.id+"')":"joinGroup('"+g.id+"')")+'">'+(mem?"Mở nhóm":"Vào nhóm")+'</button></div>';}).join(""):"<p class='small'>Chưa có nhóm nào.</p>";
+}catch(e){b.innerHTML="<p class='small'>❌ "+esc(e.message)+"</p>";}
+}
+async function joinGroup(id){
+if(needLogin("Đăng nhập để vào nhóm nhé!")||!profileReady())return;
+try{await db.collection("groups").doc(id).update({["members."+CU.uid]:true});openGroup(id);}catch(e){alert("❌ "+e.message);}
+}
+async function openGroup(id){
+const d=await db.collection("groups").doc(id).get();if(!d.exists)return;
+curGid=id;$("gpList").style.display="none";$("gpView").style.display="block";$("gpTitle").textContent="👥 "+d.data().name;
+FEEDS.gposts={box:"feed-gposts",docs:[]};
+if(gpUnsub)gpUnsub();
+gpUnsub=db.collection("gposts").where("gid","==",id).onSnapshot(s=>{FEEDS.gposts.docs=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>ms(b)-ms(a));renderFeed("gposts");},e=>{$("feed-gposts").innerHTML="<p class='small'>❌ "+esc(e.message)+"</p>";});
+}
+function closeGroup(){if(gpUnsub){gpUnsub();gpUnsub=null;}curGid=null;$("gpList").style.display="block";$("gpView").style.display="none";}
+function groupPost(){if(curGid)openCompose("gposts");}
 </script>
 </body>
 </html>

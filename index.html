@@ -370,12 +370,12 @@ const videos=[
 const OWNER_EMAIL="hvvoh80@gmail.com";
 const FORM_URL="https://formsubmit.co/ajax/hvvoh80@gmail.com";
 const firebaseConfig={
-apiKey:"AIzaSyDS3h7Kp3Pw_U37UOBzaO2AaCoAWtVHlLw",
-authDomain:"pass-96bf9.firebaseapp.com",
-projectId:"pass-96bf9",
-storageBucket:"pass-96bf9.firebasestorage.app",
-messagingSenderId:"389459350729",
-appId:"1:389459350729:web:d1b0b9e91fd2b967c2a918"
+apiKey:"AIzaSyDf79YiwEP3sD3J7_S5kJe58aEV6e0pnKg",
+authDomain:"acode-4678b.firebaseapp.com",
+projectId:"acode-4678b",
+storageBucket:"acode-4678b.firebasestorage.app",
+messagingSenderId:"607252920520",
+appId:"1:607252920520:web:881e4ca6ac751c5f1bcdfd"
 };
 // =======================
 const $=id=>document.getElementById(id);
@@ -621,7 +621,9 @@ const NOFB="⚠️ Chưa cài Firebase hoặc Firebase bị lỗi nên chưa dù
 let auth=null,db=null,fbOK=false,pendingName=null,hashDone=false;
 try{
 if(String(firebaseConfig.apiKey).startsWith("DÁN"))throw new Error("no config");
-firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();fbOK=true;
+firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
+try{db.settings({experimentalForceLongPolling:true,useFetchStreams:false,merge:true});}catch(e){}
+fbOK=true;
 }catch(e){fbOK=false;}
 
 function viErr(e){
@@ -776,13 +778,37 @@ function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeou
 async function loadProfile(){
 const u=auth.currentUser;if(!u||!CU)return;
 try{
-const p=await withTimeout(ensureProfile(u),20000);
+let p,lastErr;
+for(let i=0;i<4;i++){
+try{p=await withTimeout(ensureProfile(u),15000);lastErr=null;break;}
+catch(e){lastErr=e;const m=String(e&&(e.code||e.message)).toLowerCase();
+if(!(m.includes("offline")||m.includes("unavailable")||m.includes("quá thời gian")))break;
+await new Promise(r=>setTimeout(r,1500*(i+1)));}
+}
+if(lastErr){
+const m=String(lastErr.code||lastErr.message).toLowerCase();
+if(m.includes("offline")||m.includes("unavailable")){
+let why="";
+try{
+const r=await fetch("https://firestore.googleapis.com/v1/projects/"+firebaseConfig.projectId+"/databases/(default)/documents/users/_probe");
+const j=await r.json().catch(()=>({}));
+const st=(j.error&&j.error.status)||"";
+if(r.status===404||st==="NOT_FOUND")why=" → Dự án Firebase CHƯA tạo Firestore Database. Vào Firebase Console > Build > Firestore Database > Create database.";
+else if(st==="PERMISSION_DENIED"&&String(j.error.message||"").toLowerCase().includes("has not been used"))why=" → Chưa bật Cloud Firestore API cho dự án.";
+else if(r.status===403||r.status===401||st==="PERMISSION_DENIED"||st==="UNAUTHENTICATED")why=" → Firestore có hoạt động, nhưng kết nối realtime bị chặn (mạng/VPN/DNS riêng/trình chặn quảng cáo). Thử tắt VPN, Private DNS hoặc đổi sang 4G.";
+else why=" → Máy chủ Firestore trả về "+r.status+".";
+}catch(x){why=" → Không truy cập được firestore.googleapis.com (mạng, VPN, DNS riêng hoặc trình chặn quảng cáo đang chặn).";}
+lastErr.message=lastErr.message+why;
+}
+throw lastErr;
+}
 pendingName=null;
 CU={...CU,name:p.name,accountId:p.accountId,security:!!p.security,nameChangedAt:(p.nameChangedAt&&p.nameChangedAt.toMillis)?p.nameChangedAt.toMillis():0,birthYear:p.birthYear||0,profileErr:""};
 }catch(e){CU.profileErr=(e.code?e.code+": ":"")+e.message;}
 render();afterAuth();
 }
 if(fbOK){
+window.addEventListener("online",()=>{if(CU&&!CU.accountId)loadProfile();});
 auth.onAuthStateChanged(async u=>{
 if(!u){CU=null;switchMode=false;render();afterAuth();return;}
 CU={uid:u.uid,name:u.displayName||(u.email||"").split("@")[0],email:u.email||"",photo:u.photoURL||"",verified:u.emailVerified,accountId:0,security:false,nameChangedAt:0,birthYear:0,profileErr:""};

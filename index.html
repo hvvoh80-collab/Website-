@@ -444,7 +444,7 @@ if(CU){
 const ini=esc((CU.name||"?").charAt(0).toUpperCase());
 $("uName").textContent=CU.name;
 $("uMail").textContent=CU.email+(isOwner()?" · 👑 Chủ kênh":"");
-$("uId").textContent=CU.accountId?"ID: #"+CU.accountId:"";
+$("uId").textContent=CU.accountId?"ID: #"+CU.accountId:(CU.profileErr?"⚠️ Chưa tạo được ID":"ID: đang tạo...");
 $("uImg").src=CU.photo||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><rect width="70" height="70" fill="#ff416c"/><text x="35" y="47" font-size="34" text-anchor="middle" fill="#fff">'+ini+'</text></svg>');
 av.innerHTML=CU.photo?'<img src="'+esc(CU.photo)+'" alt="" referrerpolicy="no-referrer">':ini;
 }else av.textContent="👤";
@@ -772,19 +772,28 @@ catch(e){alert("❌ "+e.message);}
 }
 
 /* Theo dõi đăng nhập */
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("Quá thời gian chờ Firestore ("+(ms/1000)+"s). Kiểm tra mạng hoặc luật Firestore.")),ms))]);}
+async function loadProfile(){
+const u=auth.currentUser;if(!u||!CU)return;
+try{
+const p=await withTimeout(ensureProfile(u),20000);
+pendingName=null;
+CU={...CU,name:p.name,accountId:p.accountId,security:!!p.security,nameChangedAt:(p.nameChangedAt&&p.nameChangedAt.toMillis)?p.nameChangedAt.toMillis():0,birthYear:p.birthYear||0,profileErr:""};
+}catch(e){CU.profileErr=(e.code?e.code+": ":"")+e.message;}
+render();afterAuth();
+}
 if(fbOK){
 auth.onAuthStateChanged(async u=>{
 if(!u){CU=null;switchMode=false;render();afterAuth();return;}
-const base={uid:u.uid,name:u.displayName||(u.email||"").split("@")[0],email:u.email||"",photo:u.photoURL||"",verified:u.emailVerified,accountId:0,security:false,nameChangedAt:0,birthYear:0};
-CU=base;render();
-try{
-const p=await ensureProfile(u);pendingName=null;
-CU={...base,name:p.name,accountId:p.accountId,security:!!p.security,nameChangedAt:(p.nameChangedAt&&p.nameChangedAt.toMillis)?p.nameChangedAt.toMillis():0,birthYear:p.birthYear||0};
-}catch(e){CU.profileErr=e.message;}
-switchMode=false;closeBox();afterAuth();
+CU={uid:u.uid,name:u.displayName||(u.email||"").split("@")[0],email:u.email||"",photo:u.photoURL||"",verified:u.emailVerified,accountId:0,security:false,nameChangedAt:0,birthYear:0,profileErr:""};
+render();
+await loadProfile();
+switchMode=false;closeBox();
 if(!hashDone){hashDone=true;if(typeof checkHash==="function")checkHash();}
 });
 }
+</script>
+
                                      </script>
                                      <script>
 const FEEDS={announcements:{box:"feed-announcements",docs:null},posts:{box:"feed-posts",docs:null}};
@@ -854,7 +863,7 @@ box.innerHTML=html+form;
 }
 function profileReady(){
 if(CU&&CU.accountId)return true;
-alert("Hồ sơ tài khoản chưa sẵn sàng."+(CU&&CU.profileErr?"\n"+CU.profileErr:"\nHãy kiểm tra luật Firestore đã cập nhật chưa."));
+if(CU&&confirm("Hồ sơ tài khoản chưa sẵn sàng."+(CU.profileErr?"\n\nLỗi: "+CU.profileErr:"")+"\n\nBấm OK để thử tạo lại hồ sơ."))loadProfile();
 return false;
 }
 async function addCm(col,id){

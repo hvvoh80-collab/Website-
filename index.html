@@ -255,6 +255,17 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 
 <div id="page-upd" class="page"><section class="upd">
 <h2>📝 Thông tin cập nhật</h2>
+<h3>Bản 1.11 — 15/12/2026</h3>
+<ul>
+<li>Luật 1 hoạt động thật: gửi quá 5 bình luận trong 1 phút bị cấm bình luận 1 giờ</li>
+<li>Bình luận có từ chửi bới (toxic) sẽ không gửi được</li>
+</ul>
+<h3>Bản 1.10 — 15/12/2026</h3>
+<ul>
+<li>Luật 2 hoạt động thật: chủ kênh có nút 🛡 Xử lý để cấm bình luận 1 giờ, ban 1 giờ 30 phút hoặc gỡ cấm</li>
+<li>Người bị cấm bình luận sẽ không gửi được bình luận; người bị ban sẽ thấy thông báo và chưa vào lại được</li>
+<li>Chủ kênh xóa được game vi phạm ngay trên trang game</li>
+</ul>
 <h3>Bản 1.9 — 13/12/2026</h3>
 <ul>
 <li>Thêm Luật 2 trong mục Luật lệ</li>
@@ -534,6 +545,7 @@ av.innerHTML=CU.photo?'<img src="'+esc(CU.photo)+'" alt="" referrerpolicy="no-re
 }else av.textContent="👤";
 $("msgWho").textContent=CU?"Gửi bằng tài khoản: "+CU.name+" ("+CU.email+")":"🔐 Bạn cần đăng nhập để nhắn tin.";
 renderSet();renderOwnerUI();tickCooldown();
+if(typeof checkBan==="function")checkBan();
 }
 function renderOwnerUI(){
 const own=isOwner();
@@ -904,7 +916,7 @@ lastErr.message=lastErr.message+why;
 throw lastErr;
 }
 pendingName=null;pendingBirth=null;
-CU={...CU,name:p.name,accountId:p.accountId,security:!!p.security,nameChangedAt:(p.nameChangedAt&&p.nameChangedAt.toMillis)?p.nameChangedAt.toMillis():0,birthYear:p.birthYear||0,profileErr:""};
+CU={...CU,name:p.name,accountId:p.accountId,security:!!p.security,nameChangedAt:(p.nameChangedAt&&p.nameChangedAt.toMillis)?p.nameChangedAt.toMillis():0,birthYear:p.birthYear||0,banUntil:p.banUntil||0,commentBanUntil:p.commentBanUntil||0,profileErr:""};
 }catch(e){CU.profileErr=(e.code?e.code+": ":"")+e.message;}
 render();afterAuth();
 }
@@ -946,7 +958,7 @@ return '<article class="post"><h3>'+esc(p.title)+'</h3><small>👤 '+esc(p.name|
 +'<button class="act '+(mine===-1?"on":"")+'" onclick="react(\''+col+'\',\''+p.id+'\',-1)">👎 '+down+'</button>'
 +'<button class="act" onclick="toggleCm(\''+col+'\',\''+p.id+'\')">💬 Bình luận</button>'
 +(canDel?'<button class="act" onclick="delPost(\''+col+'\',\''+p.id+'\')">🗑 Xóa</button>':"")
-+'</div><div class="cmts" id="cm-'+key+'" style="display:'+(openCm[key]?"block":"none")+'"></div></article>';
++modBtns(p.uid,p.name)+'</div><div class="cmts" id="cm-'+key+'" style="display:'+(openCm[key]?"block":"none")+'"></div></article>';
 }
 function renderFeed(col){
 const f=FEEDS[col],box=$(f.box);if(!box||!f.docs)return;
@@ -979,8 +991,8 @@ const s=await db.collection(col).doc(id).collection("comments").orderBy("created
 const list=s.docs.map(d=>({id:d.id,...d.data()}));
 const html=list.length?list.map(c=>{
 const when=c.createdAt&&c.createdAt.toDate?c.createdAt.toDate().toLocaleString("vi-VN"):"";
-const del=(CU&&(CU.uid===c.uid||isOwner()))?' <a href="#" style="color:#ff7a93" onclick="delCm(\''+col+'\',\''+id+'\',\''+c.id+'\');return false">xóa</a>':"";
-return '<div class="cmt"><b>'+esc(c.name)+'</b>'+(c.aid?'<small>#'+c.aid+'</small>':"")+'<small>'+when+'</small>'+del+'<br>'+esc(c.text)+(c.gif&&okUrl(c.gif)?'<br><img class="pimg" style="max-width:220px" src="'+esc(c.gif)+'" alt="GIF">':"")+'</div>';
+const del=(CU&&(CU.uid===c.uid||isOwner()))?' <a href="#" style="color:#ff7a93" onclick="delCm(\''+col+'\',\''+id+'\',\''+c.id+'\');return false">xóa</a>':"";const mod=modBtns(c.uid,c.name);
+return '<div class="cmt"><b>'+esc(c.name)+'</b>'+(c.aid?'<small>#'+c.aid+'</small>':"")+'<small>'+when+'</small>'+del+mod+'<br>'+esc(c.text)+(c.gif&&okUrl(c.gif)?'<br><img class="pimg" style="max-width:220px" src="'+esc(c.gif)+'" alt="GIF">':"")+'</div>';
 }).join(""):"<small>Chưa có bình luận nào.</small>";
 const form=CU
 ?'<textarea id="ci-'+key+'" rows="2" maxlength="300" placeholder="Bình luận với tên '+esc(CU.name)+'..."></textarea><button class="ghost" onclick="pickGif(\''+key+'\')">🎞 '+(gifP[key]?'Đã chọn GIF':'Thêm GIF')+'</button><button class="main" onclick="addCm(\''+col+'\',\''+id+'\')">Gửi bình luận</button>'
@@ -1523,6 +1535,108 @@ const _eg=editGame;
 editGame=async function(id){await _eg(id);const g=commGames[id]||{},isD=x=>/^data:/.test(x||"");
 imgData={cover:isD(g.cover)?g.cover:"",shots:(g.shots||[]).filter(isD)};
 if(isD(g.cover))$("pCover").value="";$("pShots").value=(g.shots||[]).filter(x=>!isD(x)).join("\n");imgInfo();};
+</script>
+<script>
+/* ===== v1.10: kiểm duyệt theo Luật 2 ===== */
+const MOD_CMT=3600000,MOD_BAN=5400000;
+function fmtT(ms){return new Date(ms).toLocaleString("vi-VN");}
+let banTm=null;
+function checkBan(){
+let o=$("banOverlay");
+if(!o){o=document.createElement("div");o.id="banOverlay";
+o.style.cssText="display:none;position:fixed;inset:0;background:#000e;z-index:100;align-items:center;justify-content:center;padding:20px";
+o.innerHTML='<div class="box" style="max-width:340px;text-align:center;margin:0"><h3>⛔ Tài khoản bị ban</h3><p id="banTxt" style="margin:10px 0"></p><button class="ghost" onclick="logout()">Đăng xuất</button></div>';
+document.body.appendChild(o);}
+clearTimeout(banTm);
+const left=(CU&&!isOwner())?(CU.banUntil||0)-Date.now():0;
+if(left>0){
+$("banTxt").textContent="Bạn làm trái luật lệ nên bị ban đến "+fmtT(CU.banUntil)+". Sau thời gian đó bạn mới vào lại được.";
+o.style.display="flex";
+banTm=setTimeout(checkBan,Math.min(left+500,2147483647));
+}else o.style.display="none";
+}
+/* Chặn bình luận khi đang bị cấm (kiểm tra lại dữ liệu mới nhất trên Firebase) */
+const _addCm=addCm;
+addCm=async function(col,id){
+if(CU&&!isOwner()&&fbOK){
+try{const d=await db.collection("users").doc(CU.uid).get();
+if(d.exists){CU.banUntil=d.data().banUntil||0;CU.commentBanUntil=d.data().commentBanUntil||0;}}catch(e){}
+if((CU.banUntil||0)>Date.now()){checkBan();return;}
+if((CU.commentBanUntil||0)>Date.now()){alert("🚫 Bạn bị cấm bình luận đến "+fmtT(CU.commentBanUntil)+" vì làm trái luật lệ.");return;}
+}
+return _addCm(col,id);
+};
+/* Nút xử lý dành cho chủ kênh */
+function modBtns(uid,name){
+if(!isOwner()||!uid||uid===CU.uid)return "";
+return '<button class="act" data-u="'+esc(uid)+'" data-n="'+esc(name||"")+'" onclick="modMenu(this.dataset.u,this.dataset.n)">🛡 Xử lý</button>';
+}
+function modMenu(uid,name){
+if(!isOwner())return;
+const d=document.createElement("div");
+d.style.cssText="position:fixed;inset:0;background:#000b;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px";
+d.innerHTML='<div class="box" style="max-width:340px;margin:0"><h3>🛡 Xử lý: '+esc(name||"người dùng")+'</h3>'
++'<button class="ghost" data-k="cmt">🚫 Cấm bình luận 1 giờ</button>'
++'<button class="ghost" data-k="ban">⛔ Ban 1 giờ 30 phút</button>'
++'<button class="ghost" data-k="clear">✅ Gỡ cấm</button>'
++'<button class="ghost" data-k="x">Hủy</button><p class="note" id="modNote"></p></div>';
+document.body.appendChild(d);
+d.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+const k=b.dataset.k;
+if(k==="x"){d.remove();return;}
+const n=d.querySelector("#modNote");n.style.color="#aaa";n.textContent="Đang xử lý...";
+const data=k==="cmt"?{commentBanUntil:Date.now()+MOD_CMT}:k==="ban"?{banUntil:Date.now()+MOD_BAN}:{commentBanUntil:0,banUntil:0};
+try{await db.collection("users").doc(uid).update(data);d.remove();
+alert(k==="cmt"?"✅ Đã cấm bình luận 1 giờ.":k==="ban"?"✅ Đã ban 1 giờ 30 phút.":"✅ Đã gỡ cấm.");}
+catch(e){n.style.color="#ff7a93";n.textContent="❌ "+e.message+" (cần cập nhật Firestore Rules cho chủ kênh)";}
+});
+}
+/* Chủ kênh xóa game vi phạm + xử lý tác giả ngay trên trang game */
+async function ownerDelGame(id){
+if(!isOwner())return;
+if(!(await askYN("Xóa game này vì vi phạm luật?")))return;
+try{
+await db.collection("games").doc(id).collection("files").doc("main").delete().catch(()=>{});
+await db.collection("games").doc(id).delete();
+delete commGames[id];go("game");loadCommunityGames();
+}catch(e){alert("❌ "+e.message);}
+}
+const _ogd=openGameDetail;
+openGameDetail=async function(id){
+await _ogd(id);
+const g=commGames[id];
+if(g&&isOwner()&&$("gdBox"))$("gdBox").insertAdjacentHTML("beforeend",'<div class="card"><b>🛡 Chủ kênh</b><div class="acts" style="margin-top:8px"><button class="act" onclick="ownerDelGame(\''+id+'\')">🗑 Xóa game</button>'+modBtns(g.uid,g.name)+'</div></div>');
+};
+checkBan();
+</script>
+<script>
+/* ===== v1.11: Luật 1 (spam + toxic) ===== */
+const BAD_WORDS=["địt","đụ","đéo","đm","đmm","đcm","dm","dmm","dcm","vcl","vkl","cặc","buồi","lồn","cc","đồ chó","thằng chó","óc chó","súc vật","thằng ngu","đồ ngu","ngu như","mẹ mày","đồ điên","thằng điên","đồ khốn","khốn nạn","fuck","shit","bitch"];
+const SPAM_N=5,SPAM_MS=60000,SPAM_BAN=3600000;
+function toxicHit(t){
+const s=" "+String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(" ")+" ";
+return BAD_WORDS.some(w=>s.includes(" "+w+" "));
+}
+function cmTimes(){try{return JSON.parse(localStorage.getItem("cmT_"+CU.uid)||"[]").filter(t=>Date.now()-t<SPAM_MS);}catch(e){return [];}}
+function cmPush(a){try{a.push(Date.now());localStorage.setItem("cmT_"+CU.uid,JSON.stringify(a));}catch(e){}}
+const _addCm2=addCm;
+addCm=async function(col,id){
+if(CU&&!isOwner()){
+const ta=$("ci-"+col+"_"+id),text=ta?ta.value:"";
+if(text&&toxicHit(text)){alert("⚠️ Luật 1: bình luận có lời lẽ xúc phạm (toxic) nên không gửi được. Hãy nói lịch sự nhé!");return;}
+if(text.trim()&&!((CU.commentBanUntil||0)>Date.now())){
+const a=cmTimes();
+if(a.length>=SPAM_N){
+const until=Date.now()+SPAM_BAN;
+try{await db.collection("users").doc(CU.uid).update({commentBanUntil:until});CU.commentBanUntil=until;}catch(e){}
+alert("🚫 Luật 1: bạn bình luận liên tục (spam) nên bị cấm bình luận 1 giờ.");
+return;
+}
+cmPush(a);
+}
+}
+return _addCm2(col,id);
+};
 </script>
 </body>
 </html>

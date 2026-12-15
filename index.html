@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kênh Video Của Mình</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
-<script>try{document.documentElement.style.setProperty("--ac",localStorage.getItem("accent")||"#ff416c")}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#0f0f14;color:#eee;line-height:1.5}
@@ -94,7 +91,7 @@ button.ghost{width:100%;padding:12px;border:1px solid #ff416c;border-radius:8px;
 #drawer #gPop button,#drawer #cPop button{margin:0;background:#ff416c;font-size:14px;padding:10px}
 #drawer .bottom{position:absolute;left:14px;right:14px;bottom:20px;width:auto;margin:0}
 #drawer .bottom2{position:absolute;left:14px;right:14px;bottom:78px;width:auto;margin:0}
-.grow #nav-comm{flex:1;margin-bottom:0}.sq{width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#1c1c26;color:#fff;margin:8px 0;font-size:15px}.vthumb{position:relative;cursor:pointer;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}.vthumb img,.vthumb iframe{width:100%;height:100%;border:0;object-fit:cover}.vthumb .play{position:absolute}.toast{position:fixed;left:12px;right:12px;top:12px;z-index:60;background:#ff416c;color:#fff;padding:14px;border-radius:12px;font-weight:700}.dot{color:#ff4d4d}.rules ol{padding-left:20px}.rules li{margin:10px 0;line-height:1.5}
+.gscroll{display:flex;overflow-x:auto;gap:6px}.grow #nav-comm{flex:1;margin-bottom:0}.sq{width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#1c1c26;color:#fff;margin:8px 0;font-size:15px}.vthumb{position:relative;cursor:pointer;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}.vthumb img,.vthumb iframe{width:100%;height:100%;border:0;object-fit:cover}.vthumb .play{position:absolute}.toast{position:fixed;left:12px;right:12px;top:12px;z-index:60;background:#ff416c;color:#fff;padding:14px;border-radius:12px;font-weight:700}.dot{color:#ff4d4d}.rules ol{padding-left:20px}.rules li{margin:10px 0;line-height:1.5}
 #overlay,#setOverlay,#composeOverlay,#pubOverlay,#verOverlay{display:none;position:fixed;inset:0;background:#000a;overflow-y:auto;padding:16px}
 #overlay{z-index:30}#setOverlay{z-index:31}#composeOverlay{z-index:32}#pubOverlay{z-index:33}#verOverlay{z-index:40}
 .box{max-width:380px;margin:30px auto;background:#1c1c26;border-radius:16px;padding:20px;position:relative}
@@ -127,52 +124,6 @@ hr{border:none;border-top:1px solid #333;margin:16px 0}
 #gAll,#gComm{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 #arena{height:60vh}
 }
-</style>
-<style>
-:root{--ac:#ff416c;--ac2:color-mix(in srgb,var(--ac) 62%,#fff);--bg:#0d0d12;--s1:#17171f;--s2:#21212c;--ln:#2b2b3a}
-body{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:#ececf1}
-header{padding:34px 64px 30px;border-radius:0 0 26px 26px;background:radial-gradient(120% 140% at 85% -20%,#ffffff2e,transparent 55%),linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#ff9f43))}
-header h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
-header p{opacity:.92;font-size:14px;margin-top:2px}
-#avatar,#gear{background:#ffffff2e;border-color:#ffffffaa;backdrop-filter:blur(6px)}
-.about,.card,.post,.gbar,form,.box,#arena,#drawer,.video{background:var(--s1)}
-.about,.post,.card,.box{border:1px solid var(--ln);border-radius:16px}
-.about{border-left:4px solid var(--ac)}
-.about .links a{border-radius:999px}
-.about .links span{border-radius:999px;border:1px solid var(--ln);background:var(--s2)}
-.cmt,.mc,.bigbtn,#drawer button,input,textarea{background:var(--s2)}
-.sq{background:var(--s1);border-color:var(--ln)}
-#drawer{border-right:1px solid var(--ln)}
-.plus,.fab,button.main,.pubbtn,.mc.up,#menuBtn,.act.on,.seg button.on,.toast,#drawer button.on,#target,.info .tag,.bigbtn:hover,#drawer #gPop button,#drawer #cPop button{background:var(--ac)}
-button.main:disabled,.pubbtn:disabled{background:#555}
-.act.on,.seg button.on{border-color:var(--ac)}
-#gPop,#cPop{border-color:var(--ac)}
-button.ghost{border-color:var(--ac);color:var(--ac2)}
-.linkbtn,.back,#drawer h3,.upd h3{color:var(--ac2)}
-input[type=range]{accent-color:var(--ac)}
-.video{border:1px solid var(--ln);border-radius:16px;cursor:pointer;transition:transform .18s,border-color .18s}
-@media(hover:hover){.video:hover{transform:translateY(-3px);border-color:var(--ac)}}
-.thumb{background:var(--s2)}
-.thumb .play{font-size:0;background:linear-gradient(transparent 45%,#000a)}
-.thumb .play::after{content:"▶";font-size:18px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;padding-left:3px;background:color-mix(in srgb,var(--ac) 88%,transparent);box-shadow:0 6px 18px #0008}
-.info{padding:10px 12px 12px}
-.info h3{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.info .tag{font-weight:700}
-.fav{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:none;background:#000a;backdrop-filter:blur(4px);font-size:16px;padding:0;z-index:2;cursor:pointer}
-.vtools{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
-.vtools .sq{flex:1 1 200px;margin:0;border-radius:999px;padding:11px 16px}
-.vtools .seg{flex:0 0 auto}
-.vtools .seg button{padding:10px 14px;border-radius:999px;white-space:nowrap}
-.count{color:#8d8da0;font-size:13px}
-#swatches{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
-#swatches button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0;cursor:pointer}
-#swatches button.on{border-color:#fff;box-shadow:inset 0 0 0 2px var(--s1)}
-#toTop{position:fixed;right:18px;bottom:22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--s2);color:#fff;font-size:20px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;cursor:pointer}
-#toTop.show{opacity:1;pointer-events:auto}
-body:has(.page.active .fab) #toTop{bottom:92px;right:26px}
-:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
-.main:active,.ghost:active,.act:active,.plus:active,.fab:active{transform:scale(.97)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -216,9 +167,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <span>👍 Like</span><span>🔔 Subscribe</span>
 </div>
 </div>
-<div class="rowh"><h2>📺 Video mới ra</h2><span class="count" id="vCount"></span></div>
-<div class="vtools"><input class="sq" id="qVid" placeholder="🔎 Tìm video..."><div class="seg" id="vFilter"><button type="button" class="on" data-f="all">Tất cả</button><button type="button" data-f="fav">❤️ Yêu thích</button></div></div>
-<div id="vEmpty" class="soon" style="display:none"></div>
+<h2>📺 Video mới ra</h2>
 <div id="list"></div>
 </section></div>
 
@@ -299,19 +248,17 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <h2>📜 Luật lệ</h2>
 <ol>
 <li><b>Luật 1:</b> Không được spam bình luận liên tục và không được toxic (chửi bới, xúc phạm, nói lời khó nghe với người khác).</li>
+<li><b>Luật 2:</b><ul><li>Không được đăng game 18+ mà khai độ tuổi thấp hơn 18+. Làm vậy game sẽ bị xóa.</li><li>Không được để ảnh gợi cảm hoặc nhạy cảm. Làm vậy sẽ bị cấm bình luận 1 tiếng.</li><li>Không được làm trái luật lệ. Làm trái luật sẽ bị ban 1 tiếng 30 phút mới được vào lại.</li></ul></li>
 </ol>
 <p class="small">Luật lệ sẽ được cập nhật thêm sau.</p>
 </section></div>
 
 <div id="page-upd" class="page"><section class="upd">
 <h2>📝 Thông tin cập nhật</h2>
-<h3>Bản 1.9 — 14/12/2026</h3>
+<h3>Bản 1.9 — 13/12/2026</h3>
 <ul>
-<li>Giao diện mới: chữ Be Vietnam Pro, nút phát tròn trên video, thẻ và menu gọn đẹp hơn</li>
-<li>Tìm video theo tên (gõ không dấu vẫn tìm được)</li>
-<li>Nút ❤️ lưu video yêu thích và bộ lọc Yêu thích</li>
-<li>Cài đặt → Tính năng khác: chọn màu chủ đạo (5 màu)</li>
-<li>Nút ↑ lên đầu trang</li>
+<li>Thêm Luật 2 trong mục Luật lệ</li>
+<li>Sửa lỗi ảnh game không hiện; có thể chọn ảnh bìa và ảnh nhỏ ngay từ máy</li>
 </ul>
 <h3>Bản 1.8 — 12/12/2026</h3>
 <ul>
@@ -408,9 +355,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 </div>
 <div id="sv-two" style="display:none">
 <button class="back" onclick="setView('main')">← Quay lại</button>
-<h3 style="text-align:left">🎨 Màu chủ đạo</h3>
-<p class="small">Đổi màu nút, tiêu đề và menu. Máy sẽ nhớ lựa chọn của bạn.</p>
-<div id="swatches"></div>
+<div class="soon"><h3>🚧 Đang thêm...</h3><p>Mục này chưa có gì, mình đang cập nhật thêm. Hẹn bạn lần sau nhé!</p></div>
 </div>
 </div></div>
 
@@ -465,7 +410,10 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <input type="text" id="pDl" placeholder="Link TẢI game (bắt buộc, https://...)">
 <textarea id="pDesc" rows="3" maxlength="500" placeholder="Mô tả game"></textarea>
 <input type="text" id="pCover" placeholder="Link ảnh bìa ngang (https://...)">
+<label class="small">📷 Hoặc chọn ảnh bìa từ máy</label><input type="file" id="pCoverF" accept="image/*">
 <textarea id="pShots" rows="3" placeholder="Link ảnh nhỏ, mỗi dòng 1 link (tối đa 4)"></textarea>
+<label class="small">📷 Hoặc chọn ảnh nhỏ từ máy (tối đa 4)</label><input type="file" id="pShotsF" accept="image/*" multiple>
+<div id="pImgInfo" class="small"></div>
 <label class="small"><input type="checkbox" id="pSrv"> 👥 Tạo nhóm cộng đồng cho game này</label>
 <h4>⚙️ Chế độ</h4>
 <div class="seg" id="modeSeg">
@@ -497,7 +445,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 // ====== SỬA Ở ĐÂY ======
 const videos=[
 {title:"Mình Thử chơi Game Chiến Địch Z-Day",date:"16/12/2026",link:"https://youtu.be/r0FLq16DtT8"},
-{title:"[Tập 8] Mình Thử Quay Thêm 1 Lần nữa Có Ra Mèo Kiếm không?",date:"15/12/2026",link:"https://youtu.be/t8z0NX7DWxM"},
+{title:"[Tập 8] ] Mình Thử Quay Thêm 1 Lần nữa Có Ra Mèo Kiếm không?",date:"15/12/2026",link:"https://youtu.be/t8z0NX7DWxM"},
 {title:"Mình chơi thử Ném một Quả Trứng vào Không Gian",date:"14/12/2026",link:"https://youtu.be/qe4mmmYHHAQ"},
 {title:"Video mới nhất Mình Thử Quay 10 Vé Quay Vàng",date:"13/12/2026",link:"https://youtu.be/aCKAL20FN0U"},
 {title:"video Làm Sạch bóng Bóng",date:"11/12/2026",link:"https://youtu.be/RMa36pX3J00"},
@@ -1375,8 +1323,8 @@ const n=$("pubNote");n.style.color="#ff7a93";if(!CU)return;
 const title=$("pTitleG").value.trim(),url=$("pUrl").value.trim(),dl=$("pDl").value.trim(),cover=$("pCover").value.trim(),age=+$("pAge").value,desc=$("pDesc").value.trim().slice(0,500);
 if(!title){n.textContent="Đặt tên cho game nhé.";alert("Đặt tên cho game nhé.");return;}
 if(!okUrl(dl)){n.textContent="Cần LINK TẢI game bắt đầu bằng https://";alert("Cần LINK TẢI game (bắt đầu bằng https://) nhé.");return;}
-if(cover&&!okUrl(cover)){n.textContent="Link ảnh bìa không hợp lệ.";return;}
-const common={title:title.slice(0,60),desc:desc,mode:pubState.mode,ageMin:age,dl:dl,cover:cover,shots:parseShots()};
+if(cover&&!okUrl(cover)&&!imgData.cover){n.textContent="Link ảnh bìa không hợp lệ.";alert("Link ảnh bìa không hợp lệ.");return;}
+const common={title:title.slice(0,60),desc:desc,mode:pubState.mode,ageMin:age,dl:dl,cover:imgData.cover||cover,shots:[...imgData.shots,...parseShots()].slice(0,4)};
 $("pubBtn").disabled=true;n.style.color="#aaa";n.textContent="Đang lưu...";
 try{
 if(editGid){await db.collection("games").doc(editGid).update({...common,...(commGames[editGid]&&commGames[editGid].likes?{}:{likes:{}})});delete commGames[editGid];closePub();loadMyGames();return;}
@@ -1405,10 +1353,10 @@ if(!fbOK)return;
 let g;
 try{const d=await db.collection("games").doc(id).get();if(!d.exists){alert("Không tìm thấy game.");return;}g={id:d.id,...d.data()};commGames[id]=g;}catch(e){alert("❌ "+e.message);return;}
 go("gdetail");window.scrollTo(0,0);
-const shots=(g.shots||[]).filter(okUrl),cover=okUrl(g.cover)?g.cover:(shots[0]||"");
+const shots=(g.shots||[]).filter(imgOk).map(fixImg),cover=imgOk(g.cover)?fixImg(g.cover):(shots[0]||"");
 const h=hue(g.title);
-$("gdBox").innerHTML='<div class="vthumb" id="gdCover" style="background:linear-gradient(135deg,hsl('+h+',80%,50%),hsl('+((h+60)%360)+',80%,40%))">'+(cover?'<img src="'+esc(cover)+'" alt="">':'<span style="font-size:60px">🎮</span>')+'</div>'
-+'<div class="gscroll" style="margin:8px 0">'+shots.map(u=>'<img src="'+esc(u)+'" style="height:60px;border-radius:8px;margin-right:6px;cursor:pointer" onclick="$(\'gdCover\').innerHTML=\'<img src=&quot;'+esc(u)+'&quot;>\'">').join("")+'</div>'
+$("gdBox").innerHTML='<div class="vthumb" id="gdCover" style="background:linear-gradient(135deg,hsl('+h+',80%,50%),hsl('+((h+60)%360)+',80%,40%))">'+(cover?'<img referrerpolicy="no-referrer" onerror="imgErr(this)" src="'+esc(cover)+'" alt="">':'<span style="font-size:60px">🎮</span>')+'</div>'
++'<div class="gscroll" style="margin:8px 0">'+shots.map(u=>'<img referrerpolicy="no-referrer" onerror="imgErr(this)" src="'+esc(u)+'" style="height:60px;border-radius:8px;margin-right:6px;cursor:pointer" onclick="gdPick(this)">').join("")+'</div>'
 +'<h2 style="margin:6px 0">'+esc(g.title)+'</h2><small>👤 '+esc(g.name)+' · 🔞 '+ageLabel(g.ageMin)+'</small>'
 +'<button class="main" style="margin-top:10px" onclick="dlGame(\''+id+'\')">⬇️ Tải về</button><div class="acts" id="gdActs" style="margin:8px 0"></div>'
 +'<div class="card"><b>🔞 Độ tuổi '+ageLabel(g.ageMin)+'</b><p class="small" style="margin-top:4px">'+esc(AGEINFO(g.ageMin))+'</p></div>'
@@ -1442,7 +1390,7 @@ go("groups");
 try{const d=await db.collection("groups").doc(gid).get();if(d.exists&&d.data().members&&d.data().members[CU.uid])openGroup(gid);else joinGroup(gid);}catch(e){alert("❌ "+e.message);}
 }
 ccard=function(g){
-const h=hue(g.title),c=okUrl(g.cover)?'<img src="'+esc(g.cover)+'" style="width:100%;height:100%;object-fit:cover" alt="">':"🎮";
+const h=hue(g.title),c=imgOk(g.cover)?'<img referrerpolicy="no-referrer" onerror="imgErr(this)" src="'+esc(fixImg(g.cover))+'" style="width:100%;height:100%;object-fit:cover" alt="">':"🎮";
 return '<div class="gcard" onclick="openGameDetail(\''+g.id+'\')"><div class="gthumb" style="overflow:hidden;background:linear-gradient(135deg,hsl('+h+',80%,50%),hsl('+((h+60)%360)+',80%,40%))">'+c+'</div><div class="gname">'+esc(g.title)+'</div><div class="gmeta">👤 '+esc(g.name)+' · '+ageLabel(g.ageMin)+'</div></div>';
 };
 loadCommunityGames();
@@ -1560,50 +1508,21 @@ location.reload();
 try{if(localStorage.getItem("openLogin")==="1"){localStorage.removeItem("openLogin");setTimeout(()=>openBox("Đăng nhập tài khoản mới để thêm vào danh sách."),600);}}catch(e){}
 </script>
 <script>
-/* ===== v1.9 ===== */
-(function(){
-const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
-const fold=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
-/* Màu chủ đạo */
-const COLORS={"Hồng":"#ff416c","Cam":"#ff7a1a","Xanh dương":"#2f8cff","Xanh lá":"#1fb875","Tím":"#8b5cf6"};
-const sw=$("swatches");
-sw.innerHTML=Object.keys(COLORS).map(n=>'<button type="button" aria-label="'+n+'" data-c="'+COLORS[n]+'" style="background:'+COLORS[n]+'"></button>').join("");
-function setAccent(c){document.documentElement.style.setProperty("--ac",c);LS("accent",c);[...sw.children].forEach(b=>b.classList.toggle("on",b.dataset.c===c));}
-sw.onclick=e=>{const b=e.target.closest("button");if(b)setAccent(b.dataset.c);};
-setAccent(LS("accent")||"#ff416c");
-/* Tìm video + yêu thích */
-let favs=[],filt="all";try{favs=JSON.parse(LS("favVids")||"[]");}catch(e){}
-const key=v=>v.title.trim()+"|"+v.date;
-function applyFilter(){
-const q=fold($("qVid").value.trim());let n=0;
-document.querySelectorAll("#list .video").forEach((c,i)=>{
-const v=videos[i];if(!v)return;
-const on=favs.includes(key(v)),show=(!q||fold(v.title).includes(q))&&(filt==="all"||on);
-c.style.display=show?"":"none";if(show)n++;
-const b=c.querySelector(".fav");if(b)b.textContent=on?"❤️":"🤍";
-});
-$("vCount").textContent=n+"/"+videos.length+" video";
-const em=$("vEmpty");em.style.display=n?"none":"block";
-em.innerHTML=filt==="fav"&&!q?"<h3>Chưa có video yêu thích</h3><p>Bấm 🤍 trên video để lưu lại xem sau.</p>":"<h3>Không tìm thấy video</h3><p>Thử từ khóa khác nhé.</p>";
-}
-function decorate(){
-document.querySelectorAll("#list .video").forEach((c,i)=>{
-const v=videos[i];if(!v||c.querySelector(".fav"))return;
-const b=document.createElement("button");b.type="button";b.className="fav";b.setAttribute("aria-label","Lưu video yêu thích");
-b.onclick=e=>{e.preventDefault();e.stopPropagation();const k=key(v),j=favs.indexOf(k);if(j<0)favs.push(k);else favs.splice(j,1);LS("favVids",JSON.stringify(favs));applyFilter();};
-c.querySelector(".thumb").appendChild(b);
-});
-applyFilter();
-}
-const _rv=renderVideos;renderVideos=function(){_rv();decorate();};
-decorate();
-$("qVid").addEventListener("input",applyFilter);
-$("vFilter").onclick=e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;[...$("vFilter").children].forEach(x=>x.classList.toggle("on",x===b));applyFilter();};
-/* Lên đầu trang */
-const tt=document.createElement("button");tt.id="toTop";tt.setAttribute("aria-label","Lên đầu trang");tt.textContent="↑";
-tt.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});document.body.appendChild(tt);
-addEventListener("scroll",()=>tt.classList.toggle("show",scrollY>500),{passive:true});
-})();
+/* ===== v1.9: ảnh game ===== */
+let imgData={cover:"",shots:[]};
+function imgOk(u){return typeof u==="string"&&(okUrl(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u));}
+function fixImg(u){const m=/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u||"")||/drive\.google\.com\/open\?id=([\w-]+)/.exec(u||"");return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1000":u;}
+function imgErr(el){const t=document.createElement("small");t.style.cssText="display:block;padding:8px;color:#ff9aae";t.textContent="⚠️ Ảnh không tải được. Cần link trực tiếp tới ảnh (đuôi .jpg, .png) hoặc chọn ảnh từ máy.";el.replaceWith(t);}
+function gdPick(el){const c=$("gdCover");if(c)c.innerHTML='<img src="'+el.src+'" alt="">';}
+function packImg(f,max,q){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q));};im.onerror=()=>res("");im.src=u;});}
+function imgInfo(){$("pImgInfo").textContent=(imgData.cover?"✅ Đã chọn ảnh bìa. ":"")+(imgData.shots.length?"✅ Đã chọn "+imgData.shots.length+" ảnh nhỏ.":"");}
+$("pCoverF").addEventListener("change",async e=>{const f=e.target.files[0];if(f&&f.type.startsWith("image/")){imgData.cover=await packImg(f,900,0.7);imgInfo();}});
+$("pShotsF").addEventListener("change",async e=>{const a=[...e.target.files].filter(f=>f.type.startsWith("image/")).slice(0,4);imgData.shots=[];for(const f of a){const d=await packImg(f,500,0.7);if(d)imgData.shots.push(d);}imgInfo();});
+const _op3=openPub;openPub=function(a,b,c){_op3(a,b,c);imgData={cover:"",shots:[]};$("pCoverF").value="";$("pShotsF").value="";imgInfo();};
+const _eg=editGame;
+editGame=async function(id){await _eg(id);const g=commGames[id]||{},isD=x=>/^data:/.test(x||"");
+imgData={cover:isD(g.cover)?g.cover:"",shots:(g.shots||[]).filter(isD)};
+if(isD(g.cover))$("pCover").value="";$("pShots").value=(g.shots||[]).filter(x=>!isD(x)).join("\n");imgInfo();};
 </script>
 </body>
 </html>

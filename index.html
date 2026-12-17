@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <title>Kênh Video Của Mình</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -125,6 +126,42 @@ hr{border:none;border-top:1px solid #333;margin:16px 0}
 #arena{height:60vh}
 }
 </style>
+<style>
+.grow #nav-msg{flex:1;margin-bottom:0}
+#mPop{display:none;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:-6px;background:#1c1c26;border:1px solid #ff416c;border-radius:12px;padding:4px;z-index:30;white-space:nowrap}
+#drawer #mPop button{margin:0;background:#ff416c;font-size:14px;padding:10px}
+html.light body{background:#f4f5f9;color:#1a1a22}
+html.light .card,html.light .post,html.light .about,html.light .video,html.light .gbar,html.light #arena,html.light #drawer,html.light .box,html.light form,html.light .sq,html.light #gPop,html.light #cPop,html.light #mPop{background:#fff}
+html.light .sq{border-color:#ddd;color:#111}
+html.light .cmt{background:#eef0f6}
+html.light .act{border-color:#bbb;color:#333}
+html.light .act.on{background:#ff416c;border-color:#ff416c;color:#fff}
+html.light input,html.light textarea{background:#eef0f6;color:#111}
+html.light input[type=range]{background:none}
+html.light .bigbtn{background:#eef0f6;color:#111}
+html.light .bigbtn:hover{background:#ff416c;color:#fff}
+html.light #drawer button{background:#eef0f6;color:#111}
+html.light #drawer button.on{background:#ff416c;color:#fff}
+html.light #drawer #gPop button,html.light #drawer #cPop button,html.light #drawer #mPop button{background:#ff416c;color:#fff}
+html.light #drawer h3,html.light .upd h3{color:#e0305a}
+html.light .about p,html.light .ptext,html.light .upd li{color:#333}
+html.light .small,html.light small,html.light .post small,html.light .info small,html.light .gmeta,html.light .cmt small{color:#666}
+html.light .about .links span{background:#e4e6ee;color:#222}
+html.light .thumb{background:#dde0ea}
+html.light hr{border-top-color:#ddd}
+html.light .cmts{border-top-color:#ddd}
+html.light footer{color:#777}
+html.light .notice{background:#fff4d6;color:#4a3a00}
+html.light .seg button{border-color:#bbb;color:#333}
+html.light .seg button.on{background:#ff416c;border-color:#ff416c;color:#fff}
+html.light .mc{background:#e4e6ee}
+html.light .mc.up{background:#ff416c}
+html.light .close{color:#666}
+html.light .gover{color:#fff}
+html.light .info .tag{color:#fff}
+html.light button.ghost,html.light .linkbtn,html.light .back{color:#d62a52}
+html.light .soon{color:#666}
+</style>
 </head>
 <body>
 <script>
@@ -144,7 +181,7 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <button id="gMore" class="mini">⋯</button>
 <div id="gPop"><button onclick="go('mygames')">📁 Game của tôi</button></div>
 </div>
-<button id="nav-msg" onclick="go('msg')">💬 Nhắn tin</button>
+<div class="grow"><button id="nav-msg" onclick="go('msg')">💬 Nhắn tin</button><button id="mMore" class="mini" onclick="event.stopPropagation();$('mPop').style.display='block'">⋯</button><div id="mPop"><button onclick="go('report')">🚨 Báo cáo người vi phạm</button></div></div>
 <button id="nav-rules" class="bottom2" onclick="go('rules')">📜 Luật lệ</button>
 <button id="nav-upd" class="bottom" onclick="go('upd')">📝 Thông tin cập nhật</button>
 </div>
@@ -167,7 +204,8 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <span>👍 Like</span><span>🔔 Subscribe</span>
 </div>
 </div>
-<h2>📺 Video mới ra</h2>
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px"><div><small id="vCount" class="small"></small><h2 style="margin:0">📺 Video mới ra</h2></div><button class="main" id="vPostBtn" style="display:none;width:auto;padding:10px 14px;font-size:14px" onclick="openPostVideo()">➕ Đăng video</button></div>
+<input id="qVid" type="search" placeholder="🔍 Tìm kiếm video..." oninput="renderVideos()" style="margin:0 0 12px">
 <div id="list"></div>
 </section></div>
 
@@ -224,6 +262,20 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 </form>
 </section></div>
 
+<div id="page-report" class="page"><section>
+<h2>🚨 Báo cáo người vi phạm</h2>
+<div class="card">
+<label>ID người bị báo cáo</label>
+<input id="rpId" maxlength="10" inputmode="numeric" placeholder="ID gồm 10 số" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+<button class="ghost" id="rpPickBtn" onclick="rpToggleList()" style="margin-top:0">📋 Chọn lỗi vi phạm</button>
+<div id="rpList" style="display:none;margin-top:10px"></div>
+<button class="main" id="rpSendBtn" style="margin-top:12px" onclick="rpSend()">Gửi báo cáo</button>
+<p class="note" id="rpNote"></p>
+<p class="small">Báo cáo đúng thì người đó bị ghi nhận vi phạm. Báo cáo sai sẽ không được tính.</p>
+</div>
+<div id="rpOwner" style="display:none"><h3 class="gsec">📥 Báo cáo đã nhận</h3><div id="rpOwnerList"></div></div>
+</section></div>
+
 <div id="page-vid" class="page"><section>
 <button class="back" onclick="go('home')">← Quay lại</button>
 <div id="vBox"></div>
@@ -255,6 +307,19 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 
 <div id="page-upd" class="page"><section class="upd">
 <h2>📝 Thông tin cập nhật</h2>
+<h3>Bản 1.13 — 16/12/2026</h3>
+<ul>
+<li>Thêm nút đổi giao diện sáng/tối trong Cài đặt, mục Tính năng khác</li>
+<li>Thêm Xác minh người thật (kéo thanh trượt bằng tay) trong mục Bảo mật</li>
+<li>Thêm nút ⋯ ở Nhắn tin, có Báo cáo người vi phạm: nhập ID, chọn lỗi có sẵn, báo sai sẽ hiện "Bạn báo cáo không đúng!"</li>
+<li>Thêm thanh tìm kiếm video</li>
+</ul>
+<h3>Bản 1.12 — 16/12/2026</h3>
+<ul>
+<li>Chủ kênh có nút ➕ Đăng video cạnh chữ Video mới ra để đăng video thẳng trên trang</li>
+<li>Có ô chọn Ngày đăng khi đăng video (mặc định hôm nay, chọn được ngày khác)</li>
+<li>Hiện số video hiện có phía trên chữ Video mới ra, giới hạn tối đa 500 video</li>
+</ul>
 <h3>Bản 1.11 — 15/12/2026</h3>
 <ul>
 <li>Luật 1 hoạt động thật: gửi quá 5 bình luận trong 1 phút bị cấm bình luận 1 giờ</li>
@@ -363,10 +428,19 @@ document.body.insertAdjacentHTML("afterbegin",'<pre style="position:relative;z-i
 <button class="main" onclick="changePw()">Đổi mật khẩu</button>
 <p class="note" id="pwNote"></p>
 </div>
+<hr>
+<h3 style="text-align:left">🖐 Xác minh người thật</h3>
+<p id="humState" style="margin-bottom:8px"></p>
+<p class="small">Xác minh bằng tay để cho biết bạn là người thật, không phải máy.</p>
+<div id="humBox" style="display:none"><p id="humTask" style="margin:8px 0"></p><input type="range" id="humRange" min="0" max="100" value="0" oninput="$('humVal').textContent=this.value"><p class="small">Đang chọn: <b id="humVal">0</b></p><button class="main" onclick="humConfirm()">Xác nhận</button></div>
+<button class="ghost" id="humBtn" onclick="humStart()">Bắt đầu xác minh</button>
+<p class="note" id="humNote"></p>
 </div>
 <div id="sv-two" style="display:none">
 <button class="back" onclick="setView('main')">← Quay lại</button>
-<div class="soon"><h3>🚧 Đang thêm...</h3><p>Mục này chưa có gì, mình đang cập nhật thêm. Hẹn bạn lần sau nhé!</p></div>
+<h3 style="text-align:left">🎨 Giao diện</h3>
+<p class="small">Chọn nền sáng hoặc tối cho trang.</p>
+<div class="seg"><button id="thDark" onclick="setTheme('dark')">🌙 Tối</button><button id="thLight" onclick="setTheme('light')">☀️ Sáng</button></div>
 </div>
 </div></div>
 
@@ -481,13 +555,13 @@ function isOwner(){return !!(CU&&CU.verified&&CU.email.toLowerCase()===OWNER_EMA
 function needLogin(m){if(CU)return false;openBox(m);return true;}
 
 /* Menu */
-function toggleMenu(){const o=$("drawer").classList.toggle("open");$("backdrop").style.display=o?"block":"none";$("gPop").style.display="none";}
-function closeMenu(){$("cPop").style.display="none";$("drawer").classList.remove("open");$("backdrop").style.display="none";$("gPop").style.display="none";}
+function toggleMenu(){const o=$("drawer").classList.toggle("open");$("backdrop").style.display=o?"block":"none";$("gPop").style.display="none";$("mPop").style.display="none";}
+function closeMenu(){$("cPop").style.display="none";$("drawer").classList.remove("open");$("backdrop").style.display="none";$("gPop").style.display="none";$("mPop").style.display="none";}
 const PAGES=["home","posts","comm","game","msg","rules","upd"];
 function go(p){
 document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
 $("page-"+p).classList.add("active");
-PAGES.forEach(n=>$("nav-"+n).classList.toggle("on",n===p||(p==="mygames"&&n==="game")));
+PAGES.forEach(n=>$("nav-"+n).classList.toggle("on",n===p||(p==="mygames"&&n==="game")||(p==="report"&&n==="msg")));
 if(p!=="game")leaveGame();
 if(p==="game"&&typeof loadCommunityGames==="function")loadCommunityGames();
 if(p==="mygames"&&typeof loadMyGames==="function")loadMyGames();
@@ -503,7 +577,7 @@ const showPop=()=>{$("gPop").style.display="block";};
 longPress($("nav-game"),showPop);longPress($("gMore"),showPop);
 $("nav-game").addEventListener("click",()=>{if(lpFired){lpFired=false;return;}go("game");});
 $("gMore").addEventListener("click",()=>{if(lpFired){lpFired=false;return;}showPop();});
-document.addEventListener("click",e=>{if(!e.target.closest(".grow")){$("gPop").style.display="none";$("cPop").style.display="none";}});
+document.addEventListener("click",e=>{if(!e.target.closest(".grow")){$("gPop").style.display="none";$("cPop").style.display="none";$("mPop").style.display="none";}});
 
 /* Cài đặt */
 function openSet(){$("setOverlay").style.display="block";setView("main");}
@@ -546,6 +620,7 @@ av.innerHTML=CU.photo?'<img src="'+esc(CU.photo)+'" alt="" referrerpolicy="no-re
 $("msgWho").textContent=CU?"Gửi bằng tài khoản: "+CU.name+" ("+CU.email+")":"🔐 Bạn cần đăng nhập để nhắn tin.";
 renderSet();renderOwnerUI();tickCooldown();
 if(typeof checkBan==="function")checkBan();
+if(typeof updVidUI==="function")updVidUI();
 }
 function renderOwnerUI(){
 const own=isOwner();
@@ -1233,7 +1308,7 @@ return '<div class="video" onclick="openVid('+i+')"><div class="thumb">'+thumb+'
 }
 let vLikes={};
 async function openVid(i){
-const v=videos[i],id=ytId(v.link),n="v"+(videos.length-i);
+const v=videos[i],id=ytId(v.link),n=videos[i].key||"v"+(videos.length-i);
 go("vid");
 $("vBox").innerHTML='<div class="vthumb" id="vTh" onclick="playVid('+i+')">'+(id?'<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt=""><div class="play">▶</div>':'<span style="font-size:48px">🎬</span>')+'</div><h2 style="margin:12px 0 4px">'+esc(v.title)+'</h2><small>📅 '+esc(v.date)+'</small><p class="small">'+(id?"Bấm vào ảnh để xem video.":"Video này chưa có link.")+'</p><div class="acts" id="vActs"></div><a class="ghost" style="display:block;text-align:center;padding:12px;margin:10px 0" href="https://youtube.com/@quychoigame02?si=0PumQIlg4X-yzBkF" target="_blank" rel="noopener">🔔 Đăng ký kênh YouTube của mình</a><h3>💬 Bình luận</h3><div class="cmts" id="cm-vids_'+n+'" style="display:block"></div>';
 vLikes={};curV=n;
@@ -1637,6 +1712,221 @@ cmPush(a);
 }
 return _addCm2(col,id);
 };
+</script>
+<script>
+/* ===== v1.12: chủ kênh đăng video (tối đa 500) ===== */
+const MAX_VIDEOS=500;
+const BASE_VIDEOS=videos.slice();
+BASE_VIDEOS.forEach((v,i)=>{v.key="v"+(BASE_VIDEOS.length-i);});
+let postedVids=[];
+function rebuildVideos(){
+videos.length=0;
+postedVids.forEach(v=>videos.push(v));
+BASE_VIDEOS.forEach(v=>videos.push(v));
+videos.splice(MAX_VIDEOS);
+}
+renderVideos=function(){
+$("list").innerHTML=videos.map((v,i)=>{
+const id=ytId(v.link);
+const thumb=id?'<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt="'+esc(v.title)+'"><div class="play">▶</div>':"🎬";
+const del=(v.docId&&isOwner())?'<button class="act" style="margin-top:6px" onclick="event.stopPropagation();delPostedVid(\''+v.docId+'\')">🗑 Xóa</button>':"";
+return '<div class="video" onclick="openVid('+i+')"><div class="thumb">'+thumb+'</div><div class="info">'+(i==0?'<span class="tag">MỚI</span> ':"")+'<h3>'+esc(v.title)+'</h3><small>📅 '+esc(v.date)+'</small>'+del+'</div></div>';
+}).join("");
+const c=$("vCount");if(c)c.textContent=videos.length+" video";
+};
+function updVidUI(){
+const b=$("vPostBtn");if(b)b.style.display=isOwner()?"inline-block":"none";
+renderVideos();
+}
+function openPostVideo(){
+if(!isOwner())return;
+if(videos.length>=MAX_VIDEOS){alert("Đã đủ "+MAX_VIDEOS+" video, hãy xóa bớt video cũ.");return;}
+const d=document.createElement("div");
+d.style.cssText="position:fixed;inset:0;background:#000b;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px";
+d.innerHTML='<div class="box" style="max-width:360px;width:100%;margin:0"><h3>➕ Đăng video mới</h3>'
++'<input id="pvTitle" maxlength="120" placeholder="Tiêu đề video" style="width:100%;margin:8px 0">'
++'<input id="pvLink" placeholder="Link YouTube (https://youtu.be/...)" style="width:100%;margin:8px 0">'
++'<label class="small" style="display:block;margin-top:6px">Ngày đăng trên YouTube</label><input id="pvDate" type="date" style="width:100%;margin:4px 0 8px">'
++'<p class="note" id="pvNote"></p>'
++'<button class="main" id="pvOk">Đăng</button><button class="ghost" id="pvX">Hủy</button></div>';
+document.body.appendChild(d);
+{const t0=new Date(),q=x=>String(x).padStart(2,"0"),pd=d.querySelector("#pvDate");pd.value=t0.getFullYear()+"-"+q(t0.getMonth()+1)+"-"+q(t0.getDate());pd.max=pd.value;}
+d.querySelector("#pvX").onclick=()=>d.remove();
+d.querySelector("#pvOk").onclick=async()=>{
+const t=d.querySelector("#pvTitle").value.trim(),l=d.querySelector("#pvLink").value.trim(),n=d.querySelector("#pvNote");
+n.style.color="#ff7a93";
+if(!t){n.textContent="Nhập tiêu đề nhé.";return;}
+if(!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/.+/.test(l)||!ytId(l)){n.textContent="Link phải là link YouTube (https://youtu.be/... hoặc youtube.com/watch?v=...).";return;}
+if(!fbOK){n.textContent="Chưa kết nối Firebase.";return;}
+const dv=d.querySelector("#pvDate").value;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){n.textContent="Chọn ngày đăng nhé.";return;}
+const dateStr=dv.slice(8,10)+"/"+dv.slice(5,7)+"/"+dv.slice(0,4);
+n.style.color="#aaa";n.textContent="Đang đăng...";
+try{
+await db.collection("videoList").add({title:t.slice(0,120),link:l,date:dateStr,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+d.remove();
+}catch(e){n.style.color="#ff7a93";n.textContent="❌ "+e.message+" (cần dán Firestore Rules mới)";}
+};
+}
+async function delPostedVid(id){
+if(!isOwner())return;
+if(!(await askYN("Xóa video này khỏi kênh?")))return;
+try{await db.collection("videoList").doc(id).delete();}catch(e){alert("❌ "+e.message);}
+}
+rebuildVideos();renderVideos();
+if(fbOK){
+db.collection("videoList").orderBy("createdAt","desc").limit(MAX_VIDEOS).onSnapshot(s=>{
+postedVids=s.docs.map(d=>{const x=d.data();return {title:x.title||"",link:x.link||"",date:x.date||"",key:"p_"+d.id,docId:d.id};});
+rebuildVideos();renderVideos();
+},()=>{});
+}
+</script>
+<script>
+/* ===== v1.13 ===== */
+/* Giao diện sáng / tối */
+function curTheme(){return document.documentElement.classList.contains("light")?"light":"dark";}
+function setTheme(t){document.documentElement.classList.toggle("light",t==="light");try{localStorage.setItem("theme",t);}catch(e){}updThemeUI();}
+function updThemeUI(){const l=curTheme()==="light";$("thDark").classList.toggle("on",!l);$("thLight").classList.toggle("on",l);}
+updThemeUI();
+
+/* Xác minh người thật (kéo thanh trượt bằng tay) */
+let humTarget=0;
+function humDone(){try{return !!(CU&&localStorage.getItem("human_"+CU.uid));}catch(e){return false;}}
+function updHumanUI(){
+const hs=$("humState");if(!hs)return;
+const ok=!!CU&&humDone();
+hs.textContent=!CU?"Bạn chưa đăng nhập.":ok?"✅ Đã xác minh là người thật":"⚠️ Chưa xác minh";
+$("humBtn").style.display=CU&&!ok&&$("humBox").style.display!=="block"?"block":"none";
+if(!CU||ok)$("humBox").style.display="none";
+}
+function humStart(){
+humTarget=10+Math.floor(Math.random()*81);
+$("humTask").innerHTML="Dùng tay kéo thanh trượt đến số <b>"+humTarget+"</b> rồi bấm Xác nhận.";
+$("humRange").value=0;$("humVal").textContent="0";
+$("humBox").style.display="block";$("humBtn").style.display="none";$("humNote").textContent="";
+}
+async function humConfirm(){
+const v=+$("humRange").value,n=$("humNote");
+if(Math.abs(v-humTarget)>3){humStart();n.style.color="#ff7a93";n.textContent="Chưa đúng, thử lại với số mới nhé.";return;}
+try{localStorage.setItem("human_"+CU.uid,"1");}catch(e){}
+try{if(fbOK)await db.collection("users").doc(CU.uid).update({humanVerified:true});}catch(e){}
+$("humBox").style.display="none";
+n.style.color="#7bd88f";n.textContent="✅ Xác minh thành công!";updHumanUI();
+}
+const _renderSetHum=renderSet;
+renderSet=function(){_renderSetHum();updHumanUI();};
+
+/* Báo cáo người vi phạm */
+const RP_TYPES={spam:"🚫 Spam bình luận liên tục (Luật 1)",toxic:"🤬 Toxic: chửi bới, xúc phạm (Luật 1)",game18:"🔞 Đăng game 18+ nhưng khai tuổi thấp hơn (Luật 2)",image:"🖼 Ảnh gợi cảm hoặc nhạy cảm (Luật 2)"};
+let rpType="",rpBusy=false,RP={};
+$("rpList").innerHTML=Object.keys(RP_TYPES).map(k=>'<button class="bigbtn" onclick="rpPick(\''+k+'\')">'+RP_TYPES[k]+'</button>').join("");
+function rpToggleList(){const l=$("rpList");l.style.display=l.style.display==="block"?"none":"block";}
+function rpPick(t){rpType=t;$("rpList").style.display="none";$("rpPickBtn").textContent=RP_TYPES[t];}
+/* Tự kiểm tra báo cáo bằng dữ liệu công khai của người bị báo cáo */
+async function rpCheck(type,tuid){
+let posts=[],games=[],cms=[],cmOK=true;
+try{
+const [a,b]=await Promise.all([db.collection("posts").where("uid","==",tuid).limit(30).get(),db.collection("gposts").where("uid","==",tuid).limit(30).get().catch(()=>({docs:[]}))]);
+posts=[...a.docs,...b.docs].map(d=>d.data());
+}catch(e){}
+try{
+const g=await db.collection("games").where("uid","==",tuid).where("mode","==","public").limit(30).get();
+games=g.docs.map(d=>({id:d.id,...d.data()}));
+}catch(e){}
+if(type==="spam"||type==="toxic"){
+try{const c=await db.collectionGroup("comments").where("uid","==",tuid).limit(60).get();cms=c.docs.map(d=>d.data());}catch(e){cmOK=false;}
+}
+const res=(state,evidence,gameIds)=>({state,evidence:(evidence||"").slice(0,200),gameIds:gameIds||[]});
+if(type==="toxic"){
+const texts=[...posts.map(p=>(p.title||"")+" "+(p.text||"")),...games.map(g=>(g.title||"")+" "+(g.desc||"")),...cms.map(c=>c.text||"")];
+const hit=texts.find(t=>toxicHit(t));
+if(hit)return res("yes","Nội dung: "+hit.trim().slice(0,150));
+return res(cmOK?"no":"review","Chưa thấy từ chửi bới trong bài đăng/game"+(cmOK?"":" (chưa kiểm tra được bình luận)"));
+}
+if(type==="spam"){
+if(!cmOK)return res("review","Chưa kiểm tra được bình luận của người này");
+const t=cms.map(c=>c.createdAt&&c.createdAt.toMillis?c.createdAt.toMillis():0).filter(Boolean).sort((x,y)=>x-y);
+for(let i=0;i+SPAM_N<t.length;i++)if(t[i+SPAM_N]-t[i]<=SPAM_MS)return res("yes",(SPAM_N+1)+" bình luận trong chưa đầy 1 phút");
+return res("no","");
+}
+if(type==="game18"){
+const bad=games.filter(g=>/18\s*\+|\+\s*18|nsfw|người lớn/i.test((g.title||"")+" "+(g.desc||""))&&(+g.ageMin||0)<18);
+if(bad.length)return res("yes","Game ghi 18+ nhưng khai tuổi thấp hơn: "+bad.map(g=>g.title).join(", "),bad.slice(0,5).map(g=>g.id));
+return res("no","");
+}
+/* image */
+if(!posts.some(p=>p.image))return res("no","");
+return res("review","Người báo cáo cho rằng có ảnh nhạy cảm, cần chủ kênh xem");
+}
+async function rpSend(){
+if(needLogin("Đăng nhập để báo cáo nhé!"))return;
+if(!fbOK||rpBusy)return;
+const n=$("rpNote"),idv=$("rpId").value.trim();
+const say=(m,c)=>{n.style.color=c||"#ffd43b";n.textContent=m;};
+if(!/^\d{10}$/.test(idv)){say("Nhập đủ ID gồm 10 số.");return;}
+if(!rpType){say("Bấm 'Chọn lỗi vi phạm' để chọn lỗi.");return;}
+rpBusy=true;$("rpSendBtn").disabled=true;say("Đang kiểm tra...","#aaa");
+try{
+const idd=await db.collection("ids").doc(idv).get();
+if(!idd.exists){say("❌ Không tìm thấy ID này.","#ff7a93");return;}
+const tuid=idd.data().uid;
+if(tuid===CU.uid){say("Bạn không thể tự báo cáo mình.","#ff7a93");return;}
+const r=await rpCheck(rpType,tuid);
+if(r.state==="no"){say("❌ Bạn báo cáo không đúng!","#ff7a93");return;}
+try{
+await db.collection("reports").doc(CU.uid+"_"+idv+"_"+rpType).set({reporterUid:CU.uid,targetUid:tuid,targetAid:+idv,type:rpType,verified:r.state==="yes",evidence:r.evidence,gameIds:r.gameIds,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+}catch(e){say("Không gửi được: có thể bạn đã báo cáo người này về lỗi này rồi, hoặc cần dán Firestore Rules mới.","#ff7a93");return;}
+if(r.state==="yes")say("✅ Báo cáo đúng! Người này đã bị ghi nhận vi phạm, chủ kênh sẽ xử phạt theo Luật lệ.","#7bd88f");
+else say("📨 Chưa tự kiểm tra được. Báo cáo đã gửi cho chủ kênh xem xét.","#7bd88f");
+}catch(e){say("❌ "+e.message,"#ff7a93");}
+finally{rpBusy=false;$("rpSendBtn").disabled=false;}
+}
+async function rpOpen(){
+const o=$("rpOwner");o.style.display=isOwner()?"block":"none";
+if(!isOwner()||!fbOK)return;
+const box=$("rpOwnerList");box.innerHTML='<p class="small">Đang tải...</p>';
+try{
+const s=await db.collection("reports").orderBy("createdAt","desc").limit(50).get();
+RP={};s.docs.forEach(d=>RP[d.id]={id:d.id,...d.data()});
+const ids=Object.keys(RP);
+box.innerHTML=ids.length?ids.map(k=>{const r=RP[k];
+return '<div class="card"><b>#'+esc(String(r.targetAid))+'</b> · '+esc(RP_TYPES[r.type]||r.type)+'<br><small>'+(r.verified?"✅ Hệ thống xác nhận có vi phạm":"⏳ Chưa tự kiểm tra được, cần bạn xem")+'</small>'+(r.evidence?'<p class="small" style="margin:6px 0">'+esc(r.evidence)+'</p>':"")
++'<div class="acts"><button class="act" onclick="rpAct(\''+k+'\',\'cmt\')">🚫 Cấm BL 1 giờ</button><button class="act" onclick="rpAct(\''+k+'\',\'ban\')">⛔ Ban 1h30</button>'
++((r.gameIds&&r.gameIds.length)?'<button class="act" onclick="rpAct(\''+k+'\',\'del\')">🗑 Xóa game</button>':"")
++'<button class="act" onclick="rpAct(\''+k+'\',\'skip\')">Bỏ qua</button></div></div>';}).join(""):'<p class="small">Chưa có báo cáo nào.</p>';
+}catch(e){box.innerHTML='<p class="small">❌ '+esc(e.message)+'</p>';}
+}
+async function rpAct(k,a){
+if(!isOwner())return;
+const r=RP[k];if(!r)return;
+try{
+if(a==="cmt")await db.collection("users").doc(r.targetUid).update({commentBanUntil:Date.now()+MOD_CMT});
+else if(a==="ban")await db.collection("users").doc(r.targetUid).update({banUntil:Date.now()+MOD_BAN});
+else if(a==="del"){for(const g of (r.gameIds||[])){await db.collection("games").doc(g).collection("files").doc("main").delete().catch(()=>{});await db.collection("games").doc(g).delete();}}
+await db.collection("reports").doc(k).delete();
+rpOpen();
+}catch(e){alert("❌ "+e.message);}
+}
+const _go13=go;
+go=function(p){_go13(p);if(p==="report")rpOpen();};
+
+/* Tìm kiếm video */
+function vnNorm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");}
+renderVideos=function(){
+const qEl=$("qVid"),q=qEl?vnNorm(qEl.value.trim()):"";
+let n=0;
+const html=videos.map((v,i)=>{
+if(q&&!vnNorm(v.title).includes(q))return "";
+n++;
+const id=ytId(v.link);
+const thumb=id?'<img src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" alt="'+esc(v.title)+'"><div class="play">▶</div>':"🎬";
+const del=(v.docId&&isOwner())?'<button class="act" style="margin-top:6px" onclick="event.stopPropagation();delPostedVid(\''+v.docId+'\')">🗑 Xóa</button>':"";
+return '<div class="video" onclick="openVid('+i+')"><div class="thumb">'+thumb+'</div><div class="info">'+(i==0?'<span class="tag">MỚI</span> ':"")+'<h3>'+esc(v.title)+'</h3><small>📅 '+esc(v.date)+'</small>'+del+'</div></div>';
+}).join("");
+$("list").innerHTML=html||'<p class="small" style="grid-column:1/-1">Không tìm thấy video nào.</p>';
+const c=$("vCount");if(c)c.textContent=q?n+" / "+videos.length+" video":videos.length+" video";
+};
+renderVideos();updHumanUI();
 </script>
 </body>
 </html>
